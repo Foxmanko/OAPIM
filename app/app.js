@@ -256,10 +256,12 @@
   /* ---------- Stránky ---------- */
   function renderHome() {
     let h = '<div class="hero"><h1>' + esc(DATA.nazov) + '</h1><p>' + esc(DATA.podnazov) + '</p></div>';
-    DATA.skupiny.forEach(g => {
-      h += '<div class="group-title">' + esc(g.nazov) + '</div><div class="tiles">';
+    let open = [];
+    try { open = JSON.parse(localStorage.getItem('oapim-open') || '[]'); } catch (e) { /* bez úložiska */ }
+    DATA.skupiny.forEach((g, gi) => {
+      h += '<details class="grp" data-g="' + gi + '"' + (open.includes(gi) ? ' open' : '') + '><summary><span class="grp-name">' + esc(g.nazov) + '</span><span class="grp-n">' + g.kapitoly.length + '</span></summary><div class="tiles">';
       g.kapitoly.forEach(k => { h += '<a class="tile" href="#/' + k.id + '"><span class="ico">' + (k.ikona || '📄') + '</span>' + esc(k.nazov) + '</a>'; });
-      h += '</div>';
+      h += '</div></details>';
     });
     h += '<p class="install-hint">💡 Tip: na mobile si príručku pridajte na plochu (Chrome: ⋮ → <em>Pridať na plochu</em>, Safari: Zdieľať → <em>Pridať na plochu</em>). Po prvom otvorení funguje aj bez internetu.<br>Vyhľadávanie: stlačte <span class="kbd">/</span> a napíšte otázku vlastnými slovami, napr. <em>úprava pH pri CVVHD</em> alebo <em>MAP pri TBI</em>. Diakritika ani presný tvar slova nie sú potrebné, skratky (MAP, TBI, UFH…) sa rozpoznajú. Klik na výsledok otvorí priamo ten odsek.</p>';
     h += '<p class="src">Verzia obsahu: ' + esc(DATA.verzia) + '</p>';
@@ -359,6 +361,10 @@
     const k = byId[parts[0]];
     if (!k) {
       main.innerHTML = renderHome(); renderSide(null); lastChapter = null;
+      $$('details.grp', main).forEach(d => d.addEventListener('toggle', () => {
+        const o = $$('details.grp', main).filter(x => x.open).map(x => +x.dataset.g);
+        try { localStorage.setItem('oapim-open', JSON.stringify(o)); } catch (e) { /* bez úložiska */ }
+      }));
       document.title = DATA.nazov; window.scrollTo(0, 0); return;
     }
     const sameChapter = lastChapter === k.id && !params.get('q');

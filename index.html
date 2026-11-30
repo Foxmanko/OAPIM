@@ -243,6 +243,15 @@ details.pdf-text p { margin: 6px 0; }
 .back-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none; }
 .back-btn:hover { border-color: var(--accent); }
 @media (max-width: 600px) { body.has-back .brand { display: none; } }
+
+/* Rozbaľovacie skupiny na úvode */
+details.grp { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 10px 0; }
+details.grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 700; font-size: 17px; }
+details.grp > summary::-webkit-details-marker { display: none; }
+details.grp > summary::before { content: '▸'; color: var(--accent); transition: transform .15s; }
+details.grp[open] > summary::before { transform: rotate(90deg); }
+details.grp .grp-n { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 2px 8px; }
+details.grp > .tiles { padding: 0 12px 12px; }
 </style>
 </head>
 <body>
@@ -1232,10 +1241,12 @@ details.pdf-text p { margin: 6px 0; }
   /* ---------- Stránky ---------- */
   function renderHome() {
     let h = '<div class="hero"><h1>' + esc(DATA.nazov) + '</h1><p>' + esc(DATA.podnazov) + '</p></div>';
-    DATA.skupiny.forEach(g => {
-      h += '<div class="group-title">' + esc(g.nazov) + '</div><div class="tiles">';
+    let open = [];
+    try { open = JSON.parse(localStorage.getItem('oapim-open') || '[]'); } catch (e) { /* bez úložiska */ }
+    DATA.skupiny.forEach((g, gi) => {
+      h += '<details class="grp" data-g="' + gi + '"' + (open.includes(gi) ? ' open' : '') + '><summary><span class="grp-name">' + esc(g.nazov) + '</span><span class="grp-n">' + g.kapitoly.length + '</span></summary><div class="tiles">';
       g.kapitoly.forEach(k => { h += '<a class="tile" href="#/' + k.id + '"><span class="ico">' + (k.ikona || '📄') + '</span>' + esc(k.nazov) + '</a>'; });
-      h += '</div>';
+      h += '</div></details>';
     });
     h += '<p class="install-hint">💡 Tip: na mobile si príručku pridajte na plochu (Chrome: ⋮ → <em>Pridať na plochu</em>, Safari: Zdieľať → <em>Pridať na plochu</em>). Po prvom otvorení funguje aj bez internetu.<br>Vyhľadávanie: stlačte <span class="kbd">/</span> a napíšte otázku vlastnými slovami, napr. <em>úprava pH pri CVVHD</em> alebo <em>MAP pri TBI</em>. Diakritika ani presný tvar slova nie sú potrebné, skratky (MAP, TBI, UFH…) sa rozpoznajú. Klik na výsledok otvorí priamo ten odsek.</p>';
     h += '<p class="src">Verzia obsahu: ' + esc(DATA.verzia) + '</p>';
@@ -1335,6 +1346,10 @@ details.pdf-text p { margin: 6px 0; }
     const k = byId[parts[0]];
     if (!k) {
       main.innerHTML = renderHome(); renderSide(null); lastChapter = null;
+      $$('details.grp', main).forEach(d => d.addEventListener('toggle', () => {
+        const o = $$('details.grp', main).filter(x => x.open).map(x => +x.dataset.g);
+        try { localStorage.setItem('oapim-open', JSON.stringify(o)); } catch (e) { /* bez úložiska */ }
+      }));
       document.title = DATA.nazov; window.scrollTo(0, 0); return;
     }
     const sameChapter = lastChapter === k.id && !params.get('q');
