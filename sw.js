@@ -1,5 +1,5 @@
 /* Offline režim: najprv sieť (aby sa načítala najnovšia verzia), bez siete uložená kópia. */
-const CACHE = 'oapim-11c8a76114';
+const CACHE = 'oapim-d307318961';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

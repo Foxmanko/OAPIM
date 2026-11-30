@@ -48,13 +48,13 @@
   window.KALKULACKY = window.KALKULACKY || {};
   window.KALKULACKY.vyziva = function (root) {
     root.innerHTML = `
-    <p class="hint">Výpočet podľa kapitoly <a href="#/vyziva">Výživa na OAPIM</a> (schéma Progresívny energeticko-proteínový príjem, Intensive Care Med 2025). Výsledok je orientačný, rozhoduje klinický stav pacienta.</p>
+    <p class="hint">Výpočet podľa kapitoly <a href="#/vyziva">Výživa na OAPIM</a> (schéma Progresívny energeticko-proteínový príjem, Intensive Care Med 2025; IBW pri BMI nad 30 podľa Devineho vzorca). Výsledok je orientačný, rozhoduje klinický stav pacienta.</p>
     <div class="calc">
       <h2>1. Pacient</h2>
       <div class="grid">
         <div class="field"><label for="cv-w">Aktuálna hmotnosť (kg)</label><input id="cv-w" inputmode="decimal" autocomplete="off" placeholder="napr. 80"></div>
         <div class="field"><label for="cv-h">Výška (cm)</label><input id="cv-h" inputmode="decimal" autocomplete="off" placeholder="napr. 175"></div>
-        <div class="field" id="cv-ibw-f" hidden><label for="cv-ibw">Ideálna hmotnosť IBW (kg)</label><input id="cv-ibw" inputmode="decimal" autocomplete="off" placeholder="zadajte IBW"></div>
+        <div class="field"><label>Pohlavie</label><div class="seg" id="cv-sex"><button type="button" data-v="m" class="on">Muž</button><button type="button" data-v="z">Žena</button></div></div>
       </div>
       <div class="out" id="cv-bmi"></div>
     </div>
@@ -76,33 +76,31 @@
     <div class="calc" id="cv-out"><p class="hint">Zadajte hmotnosť a výšku.</p></div>`;
 
     const $ = s => root.querySelector(s);
-    const state = { crit: '0', day: '1-4' };
+    const state = { crit: '0', day: '1-4', sex: 'm' };
     root.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-      state[seg.id === 'cv-crit' ? 'crit' : 'day'] = b.dataset.v;
+      state[seg.id.slice(3)] = b.dataset.v;
       calc();
     }));
     root.addEventListener('input', calc);
     root.addEventListener('change', calc);
 
     function calc() {
-      const w = num($('#cv-w').value), h = num($('#cv-h').value), ibw = num($('#cv-ibw').value);
+      const w = num($('#cv-w').value), h = num($('#cv-h').value);
       const prop = num($('#cv-prop').value) || 0;
       $('#cv-day-f').style.opacity = state.crit === '1' ? .45 : 1;
       const out = $('#cv-out'), bmiEl = $('#cv-bmi');
-      if (!w || !h) { bmiEl.innerHTML = ''; $('#cv-ibw-f').hidden = true; out.innerHTML = '<p class="hint">Zadajte hmotnosť a výšku.</p>'; return; }
+      if (!w || !h) { bmiEl.innerHTML = ''; out.innerHTML = '<p class="hint">Zadajte hmotnosť a výšku.</p>'; return; }
       const bmi = w / Math.pow(h / 100, 2);
       const obese = bmi > 30;
-      $('#cv-ibw-f').hidden = !obese;
       let dw = w, dwNote = 'aktuálna hmotnosť';
       let warn = '';
       if (obese) {
-        if (!ibw) {
-          bmiEl.innerHTML = '<p>BMI <b>' + f1(bmi) + '</b></p><p class="warn">BMI je nad 30: zadajte ideálnu hmotnosť (IBW), výpočet použije upravenú hmotnosť.</p>';
-          out.innerHTML = '<p class="hint">Čaká sa na IBW.</p>'; return;
-        }
-        dw = ibw + (w - ibw) / 3; dwNote = 'upravená hmotnosť = IBW + 1/3 × (aktuálna − IBW)';
+        // IBW podľa Devineho vzorca (určené primárom OAPIM): muž 50 kg, žena 45,5 kg + 0,91 kg na každý cm nad 152,4 cm
+        const ibw = (state.sex === 'z' ? 45.5 : 50) + 0.91 * (h - 152.4);
+        if (ibw >= w || ibw <= 0) { dwNote = 'aktuálna hmotnosť (IBW ' + f1(ibw) + ' kg nie je nižšia)'; }
+        else { dw = ibw + (w - ibw) / 3; dwNote = 'upravená hmotnosť = IBW ' + f1(ibw) + ' kg (Devine) + 1/3 × (aktuálna − IBW)'; }
       } else if (bmi < 18) {
         warn = '<p class="warn">BMI pod 18: dokument pre túto skupinu neuvádza vzorec, výpočet používa aktuálnu hmotnosť. Zvážte riziko refeeding syndrómu.</p>';
       }
@@ -133,10 +131,6 @@
         '<div><small>Sacharidy / glukóza z prípravku</small><b>' + rng(mlMin * prod.s / 100, sMax) + ' g/deň</b></div></div>';
       if (prMax + 1e-9 < pMin) h2 += '<p class="warn">Prípravok pri tejto rýchlosti nepokryje cieľ bielkovín (' + rng(pMin, pMax) + ' g).</p>';
       if (sMax > 150) h2 += '<p class="warn">Sacharidy nad 150 g/deň (dokument: neprekračovať 150 g/deň).</p>';
-      if (ph.pct && state.crit !== '1') {
-        const full = 25 * dw;
-        h2 += '<p class="hint">Pre porovnanie, text kapitoly: ' + ph.pct[0] + (ph.pct[0] !== ph.pct[1] ? ' – ' + ph.pct[1] : '') + ' % z 25 kcal/kg = ' + rng(full * ph.pct[0] / 100, full * ph.pct[1] / 100) + ' kcal/deň (plná potreba ' + f0(full) + ' kcal/deň).</p>';
-      }
       h2 += '<p class="hint">Mikronutrienty: ' + (ph.label.startsWith('>') ? 'udržovacia dávka / podľa kliniky' : 'udržovacia dávka') + '. Pri plnej enterálnej výžive suplementovať parenterálne (Soluvit, Vitalipid, Tracutil, Addaven).</p>';
       out.innerHTML = h2;
     }
