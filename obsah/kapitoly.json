@@ -111,6 +111,22 @@
           "kluce": "ROTEM FIBTEM EXTEM INTEM A5 CT fibrinogén trombocyty PCC FFP TXA tranexamová krvácanie algoritmus"
         },
         {
+          "id": "clotpro",
+          "nazov": "ClotPro – algoritmus manažmentu koagulopatie",
+          "subor": "clotpro.html",
+          "ikona": "🧪",
+          "zdroj": "Clotpro-flowchart.pdf",
+          "kluce": "ClotPro EX-test FIB-test IN-test HI-test AP-test ECA-test RVV-test A5 CT ML fibrinogén trombocyty PCC FFP TXA protamín viskoelastické"
+        },
+        {
+          "id": "viskoelastika-referencie",
+          "nazov": "Referenčné hodnoty ClotPro a ROTEM",
+          "subor": "viskoelastika-referencie.html",
+          "ikona": "📏",
+          "zdroj": "Referencne hodnoty clotpro vs rotem.pdf",
+          "kluce": "ClotPro ROTEM referenčné hodnoty norma EXTEM FIBTEM INTEM HEPTEM APTEM CT A5 A10 MCF ML"
+        },
+        {
           "id": "crrt-lekari",
           "nazov": "CVVHD a plazmaferéza – lekári",
           "subor": "crrt-lekari.html",
@@ -217,6 +233,13 @@
           "nazov": "Kalkulačka výživy",
           "kalkulacka": "vyziva",
           "ikona": "🧮"
+        },
+        {
+          "id": "kalkulacka-viskoelastika",
+          "nazov": "Kalkulačka ROTEM / ClotPro",
+          "kalkulacka": "viskoelastika",
+          "ikona": "🧮",
+          "kluce": "ROTEM ClotPro viskoelastické FIBTEM EXTEM INTEM HEPTEM FIB-test EX-test IN-test HI-test AP-test A5 CT ML fibrinogén trombocyty PCC FFP TXA protamín koagulopatia krvácanie"
         }
       ]
     }

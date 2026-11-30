@@ -220,3 +220,10 @@ details.pdf-text p { margin: 6px 0; }
 .results h2.r-part { font-size: 15px; margin: 18px 0 4px; color: var(--muted, #888); }
 .update-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 100; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: 14.5px; max-width: calc(100% - 32px); }
 .update-bar button { margin-left: 8px; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.ve-step { border: 1px solid var(--border); border-left-width: 5px; border-radius: 8px; padding: 8px 12px; margin: 10px 0; background: var(--bg); }
+.ve-step.bad { border-left-color: #d9822b; }
+.ve-step.ok { border-left-color: var(--accent); }
+.ve-step.na { border-left-color: var(--border); color: var(--muted); }
+.ve-step .ve-h { font-weight: 700; margin-bottom: 2px; }
+.ve-step p, .ve-step ul { margin: 4px 0; }
+.box.device-switch { font-size: 14px; }

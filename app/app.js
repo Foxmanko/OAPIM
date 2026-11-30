@@ -83,6 +83,7 @@
     ['antiagreg', 'antitrombocyt'], ['antikoagul', 'antitrombot'], ['krvacan', 'hemorag', 'krvaca'], ['koagulopat', 'hemostaz', 'zrazanliv'],
     ['fibrinogen', 'fibtem'], ['ffp', 'mrazen plazm', 'zmrazen plazm'], ['pcc', 'protrombin', 'prothromplex', 'ocplex'], ['txa', 'tranexam', 'exacyl'],
     ['fxiii', 'xiii', 'fibrogammin'], ['>rotem', 'viskoelast', 'tromboelast', 'extem', 'intem', 'heptem', 'aptem'],
+    ['fibtem', 'fib-test'], ['extem', 'ex-test'], ['intem', 'in-test'], ['heptem', 'hi-test'], ['aptem', 'ap-test'], ['clotpro', 'clot pro'],
     ['inr', 'quick'], ['aptt', 'apt'], ['trombocyt', 'plt', 'dostick', 'trombocytopen'], ['hit', 'heparinom indukovan'],
     ['transfuz', 'krvn deriv', 'erytrocyt'],
     ['>vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],
