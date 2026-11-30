@@ -240,11 +240,15 @@ details.pdf-text p { margin: 6px 0; }
 .ve-step .ve-h { font-weight: 700; margin-bottom: 2px; }
 .ve-step p, .ve-step ul { margin: 4px 0; }
 .box.device-switch { font-size: 14px; }
+.back-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none; }
+.back-btn:hover { border-color: var(--accent); }
+@media (max-width: 600px) { body.has-back .brand { display: none; } }
 </style>
 </head>
 <body>
 <header class="top">
   <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <button class="back-btn" id="backBtn" type="button" aria-label="Späť" hidden>‹ Späť</button>
   <a class="brand" href="#/">OAPIM <span class="long">príručka</span></a>
   <div class="search">
     <span class="s-ico">🔍</span>
@@ -1362,7 +1366,22 @@ details.pdf-text p { margin: 6px 0; }
       });
     } else if (!sameChapter) window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
+  /* ---------- Späť ---------- */
+  const navStack = [location.hash || '#/'];
+  const backBtn = $('#backBtn');
+  const isHome = h => !h || h === '#' || h === '#/';
+  function updateBack() { backBtn.hidden = isHome(location.hash); document.body.classList.toggle('has-back', !backBtn.hidden); }
+  window.addEventListener('hashchange', () => {
+    const h = location.hash || '#/';
+    if (navStack.length > 1 && navStack[navStack.length - 2] === h) navStack.pop();
+    else if (navStack[navStack.length - 1] !== h) navStack.push(h);
+    route(); updateBack();
+  });
+  backBtn.addEventListener('click', () => {
+    if (navStack.length > 1) history.back();
+    else { location.hash = '#/'; }
+  });
+  updateBack();
 
   /* ---------- Vyhľadávanie ---------- */
   let tId = null;
@@ -1371,7 +1390,13 @@ details.pdf-text p { margin: 6px 0; }
     $('.search').classList.toggle('has-q', !!input.value);
     clearTimeout(tId);
     tId = setTimeout(() => {
-      if (q.length >= 2) history.replaceState(null, '', '#/hladat?q=' + encodeURIComponent(q)), route();
+      if (q.length >= 2) {
+        const url = '#/hladat?q=' + encodeURIComponent(q);
+        // prvé písmeno z kapitoly/domova = nový záznam v histórii (Späť sa vráti tam), ďalšie písanie ho len prepisuje
+        if (location.hash.startsWith('#/hladat')) { history.replaceState(null, '', url); navStack[navStack.length - 1] = url; }
+        else { history.pushState(null, '', url); navStack.push(url); }
+        route(); updateBack();
+      }
       else if (!q && location.hash.startsWith('#/hladat')) location.hash = '#/';
     }, 120);
   });

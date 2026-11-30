@@ -227,3 +227,6 @@ details.pdf-text p { margin: 6px 0; }
 .ve-step .ve-h { font-weight: 700; margin-bottom: 2px; }
 .ve-step p, .ve-step ul { margin: 4px 0; }
 .box.device-switch { font-size: 14px; }
+.back-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none; }
+.back-btn:hover { border-color: var(--accent); }
+@media (max-width: 600px) { body.has-back .brand { display: none; } }

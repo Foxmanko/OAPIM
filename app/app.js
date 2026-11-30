@@ -390,7 +390,22 @@
       });
     } else if (!sameChapter) window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
+  /* ---------- Späť ---------- */
+  const navStack = [location.hash || '#/'];
+  const backBtn = $('#backBtn');
+  const isHome = h => !h || h === '#' || h === '#/';
+  function updateBack() { backBtn.hidden = isHome(location.hash); document.body.classList.toggle('has-back', !backBtn.hidden); }
+  window.addEventListener('hashchange', () => {
+    const h = location.hash || '#/';
+    if (navStack.length > 1 && navStack[navStack.length - 2] === h) navStack.pop();
+    else if (navStack[navStack.length - 1] !== h) navStack.push(h);
+    route(); updateBack();
+  });
+  backBtn.addEventListener('click', () => {
+    if (navStack.length > 1) history.back();
+    else { location.hash = '#/'; }
+  });
+  updateBack();
 
   /* ---------- Vyhľadávanie ---------- */
   let tId = null;
@@ -399,7 +414,13 @@
     $('.search').classList.toggle('has-q', !!input.value);
     clearTimeout(tId);
     tId = setTimeout(() => {
-      if (q.length >= 2) history.replaceState(null, '', '#/hladat?q=' + encodeURIComponent(q)), route();
+      if (q.length >= 2) {
+        const url = '#/hladat?q=' + encodeURIComponent(q);
+        // prvé písmeno z kapitoly/domova = nový záznam v histórii (Späť sa vráti tam), ďalšie písanie ho len prepisuje
+        if (location.hash.startsWith('#/hladat')) { history.replaceState(null, '', url); navStack[navStack.length - 1] = url; }
+        else { history.pushState(null, '', url); navStack.push(url); }
+        route(); updateBack();
+      }
       else if (!q && location.hash.startsWith('#/hladat')) location.hash = '#/';
     }, 120);
   });
