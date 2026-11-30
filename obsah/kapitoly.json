@@ -1,0 +1,41 @@
+{
+  "nazov": "Príručka OAPIM",
+  "podnazov": "Prevádzkový poriadok a štandardné postupy",
+  "skupiny": [
+    {
+      "nazov": "Prevádzka oddelenia",
+      "kapitoly": [
+        {"id": "prevadzkovy-poriadok", "nazov": "Prevádzkový poriadok OAPIM", "subor": "prevadzkovy-poriadok.html", "ikona": "📋", "zdroj": "Prevádzkový poriadok OAPIM.docx"},
+        {"id": "ranny-checklist", "nazov": "Ranný checklist", "subor": "ranny-checklist.html", "ikona": "✅", "zdroj": "Pokyny pri dennej prevádzke na OAPIM_Ranný checklist.docx"},
+        {"id": "ranna-vizita", "nazov": "Denná prevádzka a ranná vizita", "subor": "ranna-vizita.html", "ikona": "🩺", "zdroj": "Pokyny pri rannej vizite pacienta na OAPIM.docx"}
+      ]
+    },
+    {
+      "nazov": "Pacient",
+      "kapitoly": [
+        {"id": "prijem", "nazov": "Príjem pacienta", "subor": "prijem.html", "ikona": "➕", "zdroj": "Pokyny pri príjme pacietna na OAPIM.docx"},
+        {"id": "prepustenie", "nazov": "Prepustenie a preklad pacienta", "subor": "prepustenie.html", "ikona": "↗️", "zdroj": "Pokyny pri prepúšťaní pacienta z OAPIM.docx"},
+        {"id": "umrtie", "nazov": "Úmrtie pacienta", "subor": "umrtie.html", "ikona": "🕯️", "zdroj": "Pokyny pri úmrtí pacienta na OAPIM.docx"}
+      ]
+    },
+    {
+      "nazov": "Dokumentácia a DRG",
+      "kapitoly": [
+        {"id": "dokumentacia", "nazov": "Vedenie zdravotnej dokumentácie", "subor": "dokumentacia.html", "ikona": "🗂️", "zdroj": "Manuál na správne vedenie zdravotnej dokumentácie.docx"},
+        {"id": "drg", "nazov": "DRG – najčastejšie výkony", "subor": "drg.html", "ikona": "🔢", "zdroj": "DRG pre účely OAPIM.docx"}
+      ]
+    },
+    {
+      "nazov": "Štandardné postupy",
+      "kapitoly": [
+        {"id": "vyziva", "nazov": "Výživa na OAPIM", "subor": "vyziva.html", "ikona": "🍽️", "zdroj": "Výživa na OAPIM.pdf"}
+      ]
+    },
+    {
+      "nazov": "Kalkulačky",
+      "kapitoly": [
+        {"id": "kalkulacka-vyziva", "nazov": "Kalkulačka výživy", "kalkulacka": "vyziva", "ikona": "🧮"}
+      ]
+    }
+  ]
+}
