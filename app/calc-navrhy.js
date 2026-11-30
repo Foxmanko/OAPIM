@@ -29,7 +29,8 @@
     const form = cfg.formular || '', csv = cfg.tabulka_csv || '';
     root.innerHTML = `
       <p>Máte návrh na doplnenie alebo opravu príručky? Napíšte ho cez formulár. Prihlásenie nie je potrebné.</p>
-      <p class="calc-link">${form ? `<a href="${esc(form)}" target="_blank" rel="noopener">✏️ Pridať návrh</a>` : '<span class="hint">Formulár zatiaľ nie je prepojený.</span>'}</p>
+      ${form ? `<div class="nv-form"><iframe src="${esc(form + (form.includes('?') ? '&' : '?') + 'embedded=true')}" title="Formulár na návrh" loading="lazy">Načítavam…</iframe></div>
+      <p class="hint">Formulár sa nezobrazuje? <a href="${esc(form)}" target="_blank" rel="noopener">Otvoriť v novom okne</a> (vyžaduje internet). Po odoslaní sa návrh v zozname nižšie objaví do pár minút.</p>` : '<p class="hint">Formulár zatiaľ nie je prepojený.</p>'}
       <div class="calc" id="nv-out"><p class="hint">${csv ? 'Načítavam návrhy…' : 'Zoznam návrhov sa zobrazí po prepojení s Google Tabuľkou.'}</p></div>`;
     if (!csv) return;
     const out = root.querySelector('#nv-out');
