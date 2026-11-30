@@ -94,7 +94,7 @@ def main():
         shutil.copy(APP / name, ROOT / name)
 
     manifest = {
-        "name": data["nazov"], "short_name": "OAPIM", "lang": "sk",
+        "name": data["nazov"], "short_name": "OAPIM Pocket", "lang": "sk",
         "description": data["podnazov"], "start_url": "./", "scope": "./",
         "display": "standalone", "background_color": "#f6f7f9", "theme_color": "#175e8c",
         "icons": [
