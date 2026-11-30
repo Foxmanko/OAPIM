@@ -227,6 +227,10 @@ details.pdf-text p { margin: 6px 0; }
   .main { padding: 0; }
   body { background: #fff; color: #000; }
 }
+.result.best { border-left: 4px solid var(--accent); }
+.result .r-miss { font-size: 12.5px; color: var(--muted, #888); margin-top: 3px; }
+.results .r-note { font-size: 13px; color: var(--muted, #888); margin: -4px 0 8px; }
+.results h2.r-part { font-size: 15px; margin: 18px 0 4px; color: var(--muted, #888); }
 </style>
 </head>
 <body>
@@ -763,87 +767,168 @@ details.pdf-text p { margin: 6px 0; }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- Index pre vyhľadávanie ---------- */
+  // Odseky, ktoré sa indexujú – rovnaký výber pri indexovaní aj pri skoku na odsek
+  function indexables(root) {
+    return Array.from(root.querySelectorAll('h2, h3, h4, h5, p, li, tr, figcaption')).filter(el => {
+      if (el.tagName === 'LI' && el.querySelector('li')) return false; // vnorené zoznamy – indexujú sa deti
+      if (el.tagName === 'P' && el.closest('li')) return false;
+      return true;
+    });
+  }
+  const cellText = el => el.tagName === 'TR'
+    ? Array.from(el.children).map(c => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ')
+    : el.textContent.replace(/\s+/g, ' ').trim();
   const index = [];
   (function buildIndex() {
     const tmp = document.createElement('div');
     chapters.forEach(k => {
-      index.push({ ch: k, sec: null, secTitle: '', text: k.nazov, kind: 'title', n: norm(k.nazov + ' ' + (k.kluce || '')) });
+      const base = k.nazov + ' ' + (k.kluce || '');
+      index.push({ ch: k, sec: null, secTitle: '', text: k.nazov, kind: 'title', n: norm(base), ctx: '' });
       if (!k.html) return;
       tmp.innerHTML = k.html;
-      let sec = null, secTitle = '';
-      tmp.querySelectorAll('h2, h3, h4, p, li, tr, figcaption').forEach(el => {
-        if (/^H[2-4]$/.test(el.tagName)) {
-          sec = el.id || sec; secTitle = el.textContent.trim();
-          index.push({ ch: k, sec, secTitle, text: secTitle, kind: 'head', n: norm(secTitle), ctx: norm(k.nazov) });
+      let sec = null, h2 = '', h3 = '', secTitle = '';
+      indexables(tmp).forEach((el, pi) => {
+        if (/^H[2-5]$/.test(el.tagName)) {
+          const t = el.textContent.replace(/\s+/g, ' ').trim();
+          if (el.tagName === 'H2') { h2 = t; h3 = ''; } else h3 = t;
+          sec = el.id || sec; secTitle = t;
+          index.push({ ch: k, sec, secTitle, text: t, kind: 'head', pi, n: norm(t), ctx: norm(base + ' ' + (el.tagName === 'H2' ? '' : h2)) });
           return;
         }
-        if (el.tagName === 'LI' && el.querySelector('li')) return; // vnorené zoznamy – indexujú sa deti
-        if (el.tagName === 'P' && el.closest('li')) return;
-        const t = el.textContent.replace(/\s+/g, ' ').trim();
+        const t = cellText(el);
         if (!t) return;
-        index.push({ ch: k, sec, secTitle, text: t, kind: 'text', n: norm(t), ctx: norm(k.nazov + ' ' + secTitle) });
+        let thead = '';
+        if (el.tagName === 'TR') { const tb = el.closest('table'); const th = tb && tb.querySelector('thead, tr'); if (th && th !== el) thead = th.textContent; }
+        index.push({ ch: k, sec, secTitle, text: t, kind: 'text', pi, n: norm(t), ctx: norm(base + ' ' + h2 + ' ' + h3 + ' ' + thead) });
       });
     });
   })();
 
-  function search(q) {
-    const terms = norm(q).split(/\s+/).filter(Boolean);
-    if (!terms.length) return [];
-    const res = [];
-    for (const e of index) {
-      let ok = true, score = 0, inText = 0;
-      for (const t of terms) {
-        const i = e.n.indexOf(t);
-        if (i >= 0) { inText++; score += (i === 0 || /\W/.test(e.n[i - 1])) ? 3 : 1; continue; } // začiatok slova
-        if (e.ctx && e.ctx.includes(t)) { score += 0.5; continue; } // výraz v názve kapitoly/sekcie
-        ok = false; break;
-      }
-      if (!ok || !inText) continue;
-      score += e.kind === 'title' ? 30 : e.kind === 'head' ? 15 : 0;
-      if (e.secTitle && terms.every(t => norm(e.secTitle).includes(t))) score += 5;
-      score -= Math.min(e.text.length / 400, 3);
-      res.push({ e, score });
+  /* Spracovanie dotazu: stop-slová, koreň slova, skratky a synonymá */
+  const STOP = new Set('a aj ak ako aky aka ake akych ale alebo by co ci do k ku na nad o od po pod pre pri s so sa si u v vo z zo za ze je su ma mam treba ked kedy kde kolko ktory ktora ktore the of and jak pro'.split(' '));
+  const PHRASES = [
+    [/\bstredn\S* arterialn\S* tlak\S*/g, 'map'], [/\bpriemern\S* arterialn\S* tlak\S*/g, 'map'],
+    [/\bsystolick\S* tlak\S*/g, 'tks'], [/\bkrvn\S* tlak\S*/g, 'tk'],
+    [/\bporanen\S* mozg\S*/g, 'tbi'], [/\btraumatick\S* poranen\S* mozg\S*/g, 'tbi'],
+    [/\bnahrad\S* funkci\S* oblicie\S*/g, 'cvvhd'], [/\bacidobazick\S* rovnovah\S*/g, 'ph']
+  ];
+  const SYN = [
+    ['map', 'stredn arterialn'], ['tbi', 'kraniotraum', 'poranen mozg'], ['tk', 'tks', 'tlak'],
+    ['cvvhd', 'crrt', 'cvvh', 'cvvhdf', 'dialyz', 'hemofiltr', 'nahrad funkci oblic'],
+    ['ph', 'acidobaz', 'acidoz', 'alkaloz'], ['uprav', 'riesen', 'resen', 'korekc', 'opatren'],
+    ['noradrenalin', 'norepinefrin'], ['adrenalin', 'epinefrin', 'adr'], ['vazopresin', 'argipresin', 'avp'],
+    ['heparin', 'ufh'], ['lmwh', 'enoxaparin', 'nizkomolekul', 'nadroparin'], ['noac', 'doac'],
+    ['asa', 'aspirin', 'acetylsalicyl'], ['krvacan', 'hemorag'], ['vyziv', 'nutric'],
+    ['k+', 'kali', 'draslik'], ['ca', 'kalci', 'vapnik', 'ica'], ['citrat', 'citrasol'],
+    ['rotem', 'viskoelast', 'tromboelast'], ['icp', 'intrakranial', 'vnutrolebk'],
+    ['umrt', 'exitus', 'smrt', 'zomr'], ['sepsa', 'septick'], ['glp', 'semaglutid', 'liraglutid', 'tirzepatid']
+  ];
+  const ENDINGS = ['ovanie', 'ovania', 'ovaniu', 'ovanim', 'eniach', 'eniami', 'ania', 'anie', 'eniu', 'enia', 'enie', 'ovat', 'ami', 'ach', 'ich', 'ych', 'ymi', 'imi', 'ovi', 'eho', 'emu', 'ymu', 'ov', 'om', 'ou', 'ej', 'ia', 'ie', 'iu', 'ii', 'ym', 'im', 'a', 'e', 'i', 'o', 'u', 'y'];
+  function stem(w) {
+    if (w.length <= 4 || /[0-9+\-]/.test(w)) return w;
+    let s = w;
+    for (const e of ENDINGS) if (s.endsWith(e) && s.length - e.length >= 4) { s = s.slice(0, -e.length); break; }
+    if (s.length > 6) s = s.slice(0, Math.max(6, s.length - 2));
+    return s;
+  }
+  // Alternatíva = jedno alebo viac slov (všetky musia byť v odseku)
+  const mkAlt = str => str.split(' ').map(w => ({ w, short: w.length <= 3, re: w.length <= 3 ? new RegExp('(^|[^a-z0-9])' + w.replace(/[+\-]/g, '\\$&') + '(?![a-z])', 'g') : null }));
+  function parseQuery(q) {
+    let n = norm(q).replace(/[,;:!?()„“"]/g, ' ');
+    for (const [re, rep] of PHRASES) n = n.replace(re, rep);
+    const words = n.split(/\s+/).map(w => w.replace(/^[.\-]+|[.]+$/g, '')).filter(w => w && !STOP.has(w));
+    const terms = [];
+    words.forEach(w => {
+      const s = stem(w);
+      if (terms.some(t => t.stem === s)) return;
+      const alts = [s];
+      SYN.forEach(g => { if (g.some(x => x === s || (x.length > 3 && s.length > 3 && (s.startsWith(x) || x.startsWith(s))))) g.forEach(x => { if (!alts.includes(x)) alts.push(x); }); });
+      terms.push({ word: w, stem: s, alts: alts.map(mkAlt) });
+    });
+    return terms;
+  }
+  // nájde výskyty slova (koreňa) v normalizovanom texte; vracia [začiatok, koniec, váha]
+  function findWord(n, a) {
+    const out = [];
+    if (a.short) { a.re.lastIndex = 0; let m; while ((m = a.re.exec(n))) { const i = m.index + m[1].length; out.push([i, i + a.w.length, 3]); } return out; }
+    let i = n.indexOf(a.w);
+    while (i >= 0) {
+      const start = i === 0 || !/[a-z0-9]/.test(n[i - 1]);
+      if (start || a.w.length >= 5) out.push([i, i + a.w.length, start ? 3 : 1]);
+      i = n.indexOf(a.w, i + a.w.length);
     }
-    res.sort((a, b) => b.score - a.score);
-    // odstrániť duplicity (rovnaký text v rovnakej kapitole)
-    const seen = new Set();
-    return res.filter(r => { const key = r.e.ch.id + '|' + r.e.text; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 60);
+    return out;
+  }
+  function matchAlt(n, alt) {
+    let best = 0; const pos = [];
+    for (const a of alt) { const f = findWord(n, a); if (!f.length) return null; best += Math.max(...f.map(x => x[2])); pos.push(f[0][0]); }
+    return { w: best / alt.length, pos };
+  }
+  function matchTerm(n, t) {
+    let r = null;
+    t.alts.forEach((alt, ai) => { const m = matchAlt(n, alt); if (m) { m.w -= ai ? 0.3 : 0; if (!r || m.w > r.w) r = m; } });
+    return r;
   }
 
-  // Zvýraznenie výrazov v texte (ignoruje diakritiku)
+  function search(q) {
+    const terms = parseQuery(q);
+    if (!terms.length) return { terms, full: [], partial: [] };
+    const allowMiss = terms.length >= 5 ? 2 : terms.length >= 3 ? 1 : 0;
+    const full = [], partial = [];
+    for (const e of index) {
+      let score = 0, inText = 0; const miss = [], pos = [];
+      for (const t of terms) {
+        const m = matchTerm(e.n, t);
+        if (m) { inText++; score += m.w; pos.push(...m.pos); continue; }
+        if (e.ctx && matchTerm(e.ctx, t)) { score += 1; continue; }
+        miss.push(t.word);
+        if (miss.length > allowMiss) break;
+      }
+      if (miss.length > allowMiss || !inText) continue;
+      if (e.kind === 'title') score += miss.length ? 0 : 30;
+      else if (e.kind === 'head') score += 8;
+      if (pos.length > 1 && Math.max(...pos) - Math.min(...pos) < 120) score += 3; // slová blízko seba
+      score += inText * 1.5;
+      if (e.kind === 'text' && pos.some(x => x < 30)) score += 1.5; // výraz na začiatku odseku / v 1. stĺpci
+      score -= Math.min(e.text.length / 400, 3);
+      (miss.length ? partial : full).push({ e, score, miss });
+    }
+    const dedupe = arr => { const seen = new Set(); return arr.sort((a, b) => b.score - a.score).filter(r => { const key = r.e.ch.id + '|' + r.e.text; if (seen.has(key)) return false; seen.add(key); return true; }); };
+    return { terms, full: dedupe(full).slice(0, 60), partial: dedupe(partial).slice(0, full.length >= 5 ? 0 : 20) };
+  }
+
+  // Úseky na zvýraznenie (celé slová) v pôvodnom texte
+  function ranges(text, terms) {
+    const n = norm(text); const r = [];
+    terms.forEach(t => t.alts.forEach(alt => alt.forEach(a => findWord(n, a).forEach(([s, e]) => { while (e < n.length && /[a-z0-9]/.test(n[e])) e++; r.push([s, e]); }))));
+    return r.sort((a, b) => a[0] - b[0]);
+  }
   function highlightHTML(text, terms) {
-    const n = norm(text);
-    const marks = [];
-    terms.forEach(t => { let i = n.indexOf(t); while (i >= 0 && t) { marks.push([i, i + t.length]); i = n.indexOf(t, i + t.length); } });
+    const marks = ranges(text, terms);
     if (!marks.length) return esc(text);
-    marks.sort((a, b) => a[0] - b[0]);
     let out = '', pos = 0;
     for (const [a, b] of marks) { if (a < pos) continue; out += esc(text.slice(pos, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; pos = b; }
     return out + esc(text.slice(pos));
   }
   function snippet(text, terms, len) {
-    len = len || 180;
+    len = len || 200;
     if (text.length <= len) return text;
-    const n = norm(text); const i = Math.max(0, n.indexOf(terms[0]) - 50);
-    let s = text.slice(i, i + len);
+    const r = ranges(text, terms); const i = Math.max(0, (r.length ? r[0][0] : 0) - 60);
+    const s = text.slice(i, i + len);
     return (i > 0 ? '… ' : '') + s + (i + len < text.length ? ' …' : '');
   }
   function markInDom(root, terms) {
-    if (!terms.length) return null;
+    if (!terms.length) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: n => n.parentElement.closest('script, style, mark, input, select, .calc') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
     });
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-    let first = null;
     nodes.forEach(node => {
-      const text = node.nodeValue; const n = norm(text);
-      if (!terms.some(t => n.includes(t))) return;
+      if (!ranges(node.nodeValue, terms).length) return;
       const span = document.createElement('span');
-      span.innerHTML = highlightHTML(text, terms);
+      span.innerHTML = highlightHTML(node.nodeValue, terms);
       node.replaceWith(span);
-      if (!first) first = span.querySelector('mark');
     });
-    return first;
   }
 
   /* ---------- Bočné menu ---------- */
@@ -870,7 +955,7 @@ details.pdf-text p { margin: 6px 0; }
       g.kapitoly.forEach(k => { h += '<a class="tile" href="#/' + k.id + '"><span class="ico">' + (k.ikona || '📄') + '</span>' + esc(k.nazov) + '</a>'; });
       h += '</div>';
     });
-    h += '<p class="install-hint">💡 Tip: na mobile si príručku pridajte na plochu (Chrome: ⋮ → <em>Pridať na plochu</em>, Safari: Zdieľať → <em>Pridať na plochu</em>). Po prvom otvorení funguje aj bez internetu.<br>Vyhľadávanie: stlačte <span class="kbd">/</span> a píšte, diakritika nie je potrebná.</p>';
+    h += '<p class="install-hint">💡 Tip: na mobile si príručku pridajte na plochu (Chrome: ⋮ → <em>Pridať na plochu</em>, Safari: Zdieľať → <em>Pridať na plochu</em>). Po prvom otvorení funguje aj bez internetu.<br>Vyhľadávanie: stlačte <span class="kbd">/</span> a napíšte otázku vlastnými slovami, napr. <em>úprava pH pri CVVHD</em> alebo <em>MAP pri TBI</em>. Diakritika ani presný tvar slova nie sú potrebné, skratky (MAP, TBI, UFH…) sa rozpoznajú. Klik na výsledok otvorí priamo ten odsek.</p>';
     h += '<p class="src">Verzia obsahu: ' + esc(DATA.verzia) + '</p>';
     return h;
   }
@@ -889,19 +974,26 @@ details.pdf-text p { margin: 6px 0; }
     return h;
   }
 
+  function resultLink(r, i, q, terms) {
+    const e = r.e;
+    const href = '#/' + e.ch.id + (e.sec ? '/' + e.sec : '') + '?q=' + encodeURIComponent(q) + (e.pi !== undefined ? '&p=' + e.pi : '');
+    const path = esc(e.ch.nazov) + (e.secTitle && e.kind !== 'head' ? ' › ' + esc(e.secTitle) : '');
+    const snip = e.kind === 'title' ? '' : highlightHTML(snippet(e.text, terms, i === 0 && !r.miss.length ? 420 : 200), terms);
+    const miss = r.miss.length ? '<div class="r-miss">Chýba: ' + r.miss.map(esc).join(', ') + '</div>' : '';
+    return '<a class="result' + (i === 0 ? ' sel best' : '') + '" href="' + href + '"><div class="r-path">' + (e.ch.ikona || '') + ' ' + path + '</div>' +
+      (snip ? '<div class="r-snip">' + snip + '</div>' : '') + miss + '</a>';
+  }
   function renderResults(q) {
-    const terms = norm(q).split(/\s+/).filter(Boolean);
-    const res = search(q);
+    const { terms, full, partial } = search(q);
     let h = '<div class="results"><h1>Výsledky pre „' + esc(q) + '“</h1>';
-    if (!res.length) h += '<p class="empty">Nič sa nenašlo. Skúste iné alebo kratšie slovo.</p>';
-    res.forEach((r, i) => {
-      const e = r.e;
-      const href = '#/' + e.ch.id + (e.sec ? '/' + e.sec : '') + '?q=' + encodeURIComponent(q);
-      const path = esc(e.ch.nazov) + (e.secTitle && e.kind !== 'head' ? ' › ' + esc(e.secTitle) : '');
-      const snip = e.kind === 'title' ? '' : highlightHTML(snippet(e.text, terms), terms);
-      h += '<a class="result' + (i === 0 ? ' sel' : '') + '" href="' + href + '"><div class="r-path">' + (e.ch.ikona || '') + ' ' + path + '</div>' +
-        (snip ? '<div class="r-snip">' + snip + '</div>' : '') + '</a>';
-    });
+    const syn = terms.filter(t => t.alts.length > 1).map(t => esc(t.word) + ' = ' + t.alts.slice(1).map(a => esc(a.map(x => x.w).join(' ') + '…')).join(', '));
+    if (syn.length) h += '<p class="r-note">Hľadám aj: ' + syn.join('; ') + '</p>';
+    if (!full.length && !partial.length) h += '<p class="empty">V príručke sa to nenašlo. Skúste iné alebo kratšie slovo.</p>';
+    if (!full.length && partial.length) h += '<p class="empty">Odsek so všetkými slovami sa nenašiel. Najbližšie zhody:</p>';
+    let i = 0;
+    full.forEach(r => { h += resultLink(r, i++, q, terms); });
+    if (full.length && partial.length) h += '<h2 class="r-part">Čiastočná zhoda</h2>';
+    partial.forEach(r => { h += resultLink(r, i++, q, terms); });
     return h + '</div>';
   }
 
@@ -975,21 +1067,19 @@ details.pdf-text p { margin: 6px 0; }
     const q = params.get('q');
     let target = parts[1] ? document.getElementById(parts[1]) : null;
     if (q) {
-      const first = markInDom($('.chapter-body', main) || main, norm(q).split(/\s+/).filter(Boolean));
-      $$('details', main).forEach(d => { if (d.querySelector('mark')) d.open = true; });
-      if (first) {
-        // nájdi prvý výskyt v cieľovej sekcii
-        if (target) {
-          const marks = $$('mark', main);
-          const inSec = marks.find(m => target.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING);
-          target = inSec || target;
-        } else target = first;
-      }
+      const body = $('.chapter-body', main) || main;
+      markInDom(body, parseQuery(q));
+      const p = params.get('p');
+      const para = p !== null ? indexables(body)[+p] : null;
+      if (para) target = para;
+      else if (!target) target = $('mark', body);
+      else target = $$('mark', body).find(m => target.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) || target;
+      if (target) { let d = target.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } }
     }
     if (target) {
       requestAnimationFrame(() => {
         target.scrollIntoView({ block: q ? 'center' : 'start' });
-        const fl = target.tagName === 'MARK' ? target.closest('p, li, tr, h2, h3, h4') || target : target;
+        const fl = target.tagName === 'MARK' ? target.closest('p, li, tr, h2, h3, h4, h5') || target : target;
         fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
       });
     } else if (!sameChapter) window.scrollTo(0, 0);
