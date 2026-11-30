@@ -347,7 +347,7 @@ details.pdf-text p { margin: 6px 0; }
       case 'fonda':
         if (hi) return { contra: 'Vysoké dávky (> 2,5 mg/deň): neuraxiálna blokáda sa neodporúča.' };
         return { h: c !== null && c < 50 ? [72, 72] : [36, 36], note: c !== null && c < 50 ? 'CrCl < 50 ml/min: 72 h, alebo znížiť dávku aspoň na 1,5 mg/deň.' : '', after: '6 – 12 h podľa pooperačnej tromboprofylaxie.' };
-      case 'ufhiv': return { h: [4, 6], note: 'Text ŠP pri vysokej dávke i.v. uvádza minimálne 6 h, ak anti-Xa a APTT sú v norme.', after: 'Podľa indikácie; vysoká dávka až po extrakcii katétra.' };
+      case 'ufhiv': return { h: [4, 6], after: 'Podľa indikácie; vysoká dávka až po extrakcii katétra.' };
       case 'ufhsc': return hi ? { h: [12, 24], note: 'Ak anti-Xa a APTT sú v norme.', after: 'Vysoká dávka až po extrakcii katétra, dovtedy nízke dávky.' } : { h: [4, 6], after: 'Podľa pooperačnej tromboprofylaxie.' };
     }
     return { missing: true };
