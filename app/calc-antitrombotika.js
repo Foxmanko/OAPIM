@@ -47,7 +47,7 @@
           let h = bleedHigh ? [48, 48] : [24, 24];
           let note = '';
           if (c !== null && c < 30 && !bleedHigh) { h = [36, 36]; note = 'CrCl 15 – 30 ml/min (tabuľka v skrátenej verzii). '; }
-          if (drug === 'edox' && !bleedHigh) note += 'Pozor: tab. 5 rozšírenej verzie uvádza pri edoxabane ≥ 36 h, text 24 h – opatrnosť pri renálnej insuficiencii. ';
+          if (drug === 'edox' && !bleedHigh && h[0] < 36) h = [36, 36];
           return { h, note: note + 'Bridging LMWH sa neodporúča. Pri neistote zmerať hladinu NOAC (bezpečné < 30 ng/ml).', after: 'NOAC znovu 6 – 8 h po výkone s rýchlou úplnou hemostázou, 48 – 72 h ak riziko krvácania prevažuje.' };
         }
         case 'dabi': {
