@@ -441,6 +441,18 @@
 
   /* ---------- Offline (service worker) ---------- */
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      // pri návrate do aplikácie (napr. z plochy mobilu) skontrolovať novú verziu
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || $('.update-bar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'update-bar';
+      bar.innerHTML = 'Je k dispozícii nová verzia príručky. <button type="button">Obnoviť</button>';
+      bar.querySelector('button').addEventListener('click', () => location.reload());
+      document.body.appendChild(bar);
+    });
   }
 })();

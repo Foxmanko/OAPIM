@@ -1,5 +1,5 @@
 /* Offline režim: najprv sieť (aby sa načítala najnovšia verzia), bez siete uložená kópia. */
-const CACHE = 'oapim-69b6a476a3';
+const CACHE = 'oapim-9d89b9c272';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', "img/antitrombotika-rozsirena-1.jpeg", "img/antitrombotika-rozsirena-2.png", "img/antitrombotika-skratena-1.jpeg", "img/antitrombotika-skratena-2.png", "img/antitrombotika-skratena-3.jpeg", "img/crrt-protokol-s1.jpg", "img/crrt-protokol-s2.jpg", "img/das-2025-s1.jpg", "img/das-2025-s2.jpg", "img/glp1-s1.jpg", "img/glp1-s2.jpg", "img/glp1-s3.jpg", "img/glp1-s4.jpg", "img/glp1-s5.jpg", "img/peda-s1.jpg", "img/peda-s2.jpg", "img/peda-s3.jpg", "img/peda-s4.jpg", "img/peda-s5.jpg", "img/pooperacna-bolest-s1.jpg", "img/pooperacna-bolest-s2.jpg", "img/pooperacna-bolest-s3.jpg", "img/pooperacna-bolest-s4.jpg", "img/rotem-s1.jpg", "img/rotem-s2.jpg", "img/vyziva-schema.jpg"];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
