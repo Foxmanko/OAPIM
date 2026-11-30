@@ -226,6 +226,7 @@
     let target = parts[1] ? document.getElementById(parts[1]) : null;
     if (q) {
       const first = markInDom($('.chapter-body', main) || main, norm(q).split(/\s+/).filter(Boolean));
+      $$('details', main).forEach(d => { if (d.querySelector('mark')) d.open = true; });
       if (first) {
         // nájdi prvý výskyt v cieľovej sekcii
         if (target) {

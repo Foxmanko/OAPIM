@@ -32,9 +32,9 @@ def slug(text):
 def inline_images(soup):
     for img in soup.find_all("img"):
         src = img.get("src", "")
-        p = APP / src
+        p = OBSAH / src if (OBSAH / src).exists() else APP / src
         if src and not src.startswith("data:") and p.exists():
-            mime = "image/jpeg" if p.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+            mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}.get(p.suffix.lower(), "image/png")
             img["src"] = f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
 
@@ -52,10 +52,11 @@ def load_chapter(k):
         h["id"] = sid
         if h.name == "h2":
             sekcie.append({"id": sid, "nazov": h.get_text(" ", strip=True)})
-    if not sekcie:  # kapitola bez h2 – použijú sa h3
-        sekcie = [{"id": h["id"], "nazov": h.get_text(" ", strip=True)} for h in soup.find_all("h3")]
-    inline_images(soup)
+    if len(sekcie) < 3:  # málo h2 – použijú sa aj h3
+        sekcie = [{"id": h["id"], "nazov": h.get_text(" ", strip=True)} for h in soup.find_all(["h2", "h3"])]
     k["html"] = soup.decode(formatter="minimal")
+    inline_images(soup)
+    k["html_inline"] = soup.decode(formatter="minimal")
     k["sekcie"] = sekcie
 
 
@@ -67,13 +68,27 @@ def main():
     data["verzia"] = datetime.date.today().strftime("%d.%m.%Y")
 
     tpl = (APP / "index.template.html").read_text(encoding="utf-8")
-    js_data = "window.PRIRUCKA = " + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + ";"
     calc = "\n".join(p.read_text(encoding="utf-8") for p in sorted(APP.glob("calc-*.js")))
-    html = (tpl.replace("/*CSS*/", (APP / "style.css").read_text(encoding="utf-8"))
-               .replace("/*DATA*/", js_data)
-               .replace("/*CALC*/", calc)
-               .replace("/*APP*/", (APP / "app.js").read_text(encoding="utf-8")))
+
+    def render(inline):
+        d = json.loads(json.dumps(data))
+        for g in d["skupiny"]:
+            for k in g["kapitoly"]:
+                if "html" in k:
+                    k["html"] = k.pop("html_inline") if inline else k["html"]
+                    k.pop("html_inline", None)
+        js_data = "window.PRIRUCKA = " + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + ";"
+        return (tpl.replace("/*CSS*/", (APP / "style.css").read_text(encoding="utf-8"))
+                   .replace("/*DATA*/", js_data)
+                   .replace("/*CALC*/", calc)
+                   .replace("/*APP*/", (APP / "app.js").read_text(encoding="utf-8")))
+
+    html = render(False)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
+    single = render(True)
+    (ROOT / "prirucka-oapim.html").write_text(single, encoding="utf-8")
+    shutil.copytree(OBSAH / "img", ROOT / "img", dirs_exist_ok=True)
+    images = sorted("img/" + p.name for p in (OBSAH / "img").iterdir())
 
     for name in ("icon.svg", "icon-192.png", "icon-512.png"):
         shutil.copy(APP / name, ROOT / name)
@@ -91,9 +106,9 @@ def main():
     (ROOT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     version = hashlib.sha1(html.encode()).hexdigest()[:10]
-    sw = (APP / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", version)
+    sw = (APP / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", version).replace("/*IMAGES*/", json.dumps(images)[1:-1])
     (ROOT / "sw.js").write_text(sw, encoding="utf-8")
-    print(f"index.html: {len(html) // 1024} kB, verzia cache {version}")
+    print(f"index.html: {len(html) // 1024} kB, prirucka-oapim.html: {len(single) // 1024} kB, verzia cache {version}")
 
 
 if __name__ == "__main__":

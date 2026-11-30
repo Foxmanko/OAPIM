@@ -1,6 +1,6 @@
 /* Offline režim: najprv sieť (aby sa načítala najnovšia verzia), bez siete uložená kópia. */
 const CACHE = 'oapim-__VERSION__';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', /*IMAGES*/];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

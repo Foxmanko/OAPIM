@@ -5,36 +5,219 @@
     {
       "nazov": "Prevádzka oddelenia",
       "kapitoly": [
-        {"id": "prevadzkovy-poriadok", "nazov": "Prevádzkový poriadok OAPIM", "subor": "prevadzkovy-poriadok.html", "ikona": "📋", "zdroj": "Prevádzkový poriadok OAPIM.docx"},
-        {"id": "ranny-checklist", "nazov": "Ranný checklist", "subor": "ranny-checklist.html", "ikona": "✅", "zdroj": "Pokyny pri dennej prevádzke na OAPIM_Ranný checklist.docx"},
-        {"id": "ranna-vizita", "nazov": "Denná prevádzka a ranná vizita", "subor": "ranna-vizita.html", "ikona": "🩺", "zdroj": "Pokyny pri rannej vizite pacienta na OAPIM.docx"}
+        {
+          "id": "prevadzkovy-poriadok",
+          "nazov": "Prevádzkový poriadok OAPIM",
+          "subor": "prevadzkovy-poriadok.html",
+          "ikona": "📋",
+          "zdroj": "Prevádzkový poriadok OAPIM.docx"
+        },
+        {
+          "id": "ranny-checklist",
+          "nazov": "Ranný checklist",
+          "subor": "ranny-checklist.html",
+          "ikona": "✅",
+          "zdroj": "Pokyny pri dennej prevádzke na OAPIM_Ranný checklist.docx"
+        },
+        {
+          "id": "ranna-vizita",
+          "nazov": "Denná prevádzka a ranná vizita",
+          "subor": "ranna-vizita.html",
+          "ikona": "🩺",
+          "zdroj": "Pokyny pri rannej vizite pacienta na OAPIM.docx"
+        },
+        {
+          "id": "dokumentacia",
+          "nazov": "Vedenie zdravotnej dokumentácie",
+          "subor": "dokumentacia.html",
+          "ikona": "🗂️",
+          "zdroj": "Manuál na správne vedenie zdravotnej dokumentácie.docx"
+        },
+        {
+          "id": "drg",
+          "nazov": "DRG – najčastejšie výkony",
+          "subor": "drg.html",
+          "ikona": "🔢",
+          "zdroj": "DRG pre účely OAPIM.docx"
+        }
       ]
     },
     {
       "nazov": "Pacient",
       "kapitoly": [
-        {"id": "prijem", "nazov": "Príjem pacienta", "subor": "prijem.html", "ikona": "➕", "zdroj": "Pokyny pri príjme pacietna na OAPIM.docx"},
-        {"id": "prepustenie", "nazov": "Prepustenie a preklad pacienta", "subor": "prepustenie.html", "ikona": "↗️", "zdroj": "Pokyny pri prepúšťaní pacienta z OAPIM.docx"},
-        {"id": "umrtie", "nazov": "Úmrtie pacienta", "subor": "umrtie.html", "ikona": "🕯️", "zdroj": "Pokyny pri úmrtí pacienta na OAPIM.docx"}
+        {
+          "id": "prijem",
+          "nazov": "Príjem pacienta",
+          "subor": "prijem.html",
+          "ikona": "➕",
+          "zdroj": "Pokyny pri príjme pacietna na OAPIM.docx"
+        },
+        {
+          "id": "prepustenie",
+          "nazov": "Prepustenie a preklad pacienta",
+          "subor": "prepustenie.html",
+          "ikona": "↗️",
+          "zdroj": "Pokyny pri prepúšťaní pacienta z OAPIM.docx"
+        },
+        {
+          "id": "umrtie",
+          "nazov": "Úmrtie pacienta",
+          "subor": "umrtie.html",
+          "ikona": "🕯️",
+          "zdroj": "Pokyny pri úmrtí pacienta na OAPIM.docx"
+        }
       ]
     },
     {
-      "nazov": "Dokumentácia a DRG",
+      "nazov": "Intenzívna medicína",
       "kapitoly": [
-        {"id": "dokumentacia", "nazov": "Vedenie zdravotnej dokumentácie", "subor": "dokumentacia.html", "ikona": "🗂️", "zdroj": "Manuál na správne vedenie zdravotnej dokumentácie.docx"},
-        {"id": "drg", "nazov": "DRG – najčastejšie výkony", "subor": "drg.html", "ikona": "🔢", "zdroj": "DRG pre účely OAPIM.docx"}
+        {
+          "id": "vazopresory",
+          "nazov": "Vazoaktívna podpora",
+          "subor": "vazopresory.html",
+          "ikona": "💉",
+          "zdroj": "Vazopresorická podpora na OAPIM_mark3.docx",
+          "kluce": "šok vazopresory noradrenalín adrenalín argipressín vasopresín dobutamín milrinon levosimendan landiolol MAP"
+        },
+        {
+          "id": "na-adr-tabulky",
+          "nazov": "Noradrenalín / adrenalín – tabuľky dávkovania",
+          "subor": "na-adr-tabulky.html",
+          "ikona": "📊",
+          "zdroj": "Noradrenalin_Adrenalin_Dosing_1mg/5mg/10mg.docx",
+          "kluce": "noradrenalín adrenalín ml/hod ng/kg/min"
+        },
+        {
+          "id": "rush",
+          "nazov": "RUSH protokol",
+          "subor": "rush.html",
+          "ikona": "🔊",
+          "zdroj": "RUSH_Protokol_Checklist.docx",
+          "kluce": "USG ultrazvuk šok hypotenzia POCUS"
+        },
+        {
+          "id": "koagulopatia",
+          "nazov": "Manažment koagulopatie pri život ohrozujúcom krvácaní",
+          "subor": "koagulopatia.html",
+          "ikona": "🩸",
+          "zdroj": "Manažment koagulopatie pri život ohrozujúcom krvácaní_OAPIM_mark2.docx"
+        },
+        {
+          "id": "rotem",
+          "nazov": "ROTEM protokol – život ohrozujúce krvácanie",
+          "subor": "rotem.html",
+          "ikona": "🧪",
+          "zdroj": "ROTEM. PDF.pdf",
+          "kluce": "ROTEM FIBTEM EXTEM INTEM A5 CT fibrinogén trombocyty PCC FFP TXA tranexamová krvácanie algoritmus"
+        },
+        {
+          "id": "crrt-lekari",
+          "nazov": "CVVHD a plazmaferéza – lekári",
+          "subor": "crrt-lekari.html",
+          "ikona": "🫘",
+          "zdroj": "OAPIM_Lekari_Kontinuální náhrada funkce ledvin a terapeutická plazmaferéza.docx",
+          "kluce": "CRRT CVVHD dialýza citrát heparín plazmaferéza obličky"
+        },
+        {
+          "id": "crrt-sestry",
+          "nazov": "CVVHD a plazmaferéza – sestry",
+          "subor": "crrt-sestry.html",
+          "ikona": "🫘",
+          "zdroj": "OAPIM_OSE_Kontinuální náhrada funkce ledvin a terapeutická plazmaferéza.docx",
+          "kluce": "CRRT CVVHD dialýza citrát heparín plazmaferéza"
+        },
+        {
+          "id": "crrt-protokol",
+          "nazov": "Protokol kontinuálnej náhrady funkcie obličiek",
+          "subor": "crrt-protokol.html",
+          "ikona": "📝",
+          "zdroj": "F-OAPIM-004-BA Protokol kontinuálnej náhrady funkcie obličiek_v1.pdf",
+          "kluce": "CRRT CVVHD protokol formulár"
+        },
+        {
+          "id": "das-2025",
+          "nazov": "DAS 2025 – obtiažna intubácia",
+          "subor": "das-2025.html",
+          "ikona": "🫁",
+          "zdroj": "DAS 2025.pdf",
+          "kluce": "DAS obtiažna intubácia dýchacie cesty plán A B C D supraglotická pomôcka eFONA koniotómia CICO"
+        },
+        {
+          "id": "vyziva",
+          "nazov": "Výživa na OAPIM",
+          "subor": "vyziva.html",
+          "ikona": "🍽️",
+          "zdroj": "Výživa na OAPIM.pdf"
+        }
       ]
     },
     {
-      "nazov": "Štandardné postupy",
+      "nazov": "Anestéziológia",
       "kapitoly": [
-        {"id": "vyziva", "nazov": "Výživa na OAPIM", "subor": "vyziva.html", "ikona": "🍽️", "zdroj": "Výživa na OAPIM.pdf"}
+        {
+          "id": "antitrombotika-skratena",
+          "nazov": "Antitrombotiká perioperačne – skrátená verzia",
+          "subor": "antitrombotika-skratena.html",
+          "ikona": "💊",
+          "zdroj": "Antitrombotika- SP skratená v..docx",
+          "kluce": "antikoagulanciá antiagreganciá NOAC warfarín LMWH bridging"
+        },
+        {
+          "id": "antitrombotika-rozsirena",
+          "nazov": "Antitrombotiká perioperačne – rozšírená verzia",
+          "subor": "antitrombotika-rozsirena.html",
+          "ikona": "💊",
+          "zdroj": "SP-antikoagulancia_rozsirena v..docx",
+          "kluce": "antikoagulanciá antiagreganciá NOAC warfarín LMWH bridging neuraxiálna blokáda"
+        },
+        {
+          "id": "peda",
+          "nazov": "Pôrodnícka epidurálna analgézia (PEDA)",
+          "subor": "peda.html",
+          "ikona": "🤰",
+          "zdroj": "PEDA.pdf"
+        },
+        {
+          "id": "pooperacna-bolest",
+          "nazov": "Liečba pooperačnej bolesti",
+          "subor": "pooperacna-bolest.html",
+          "ikona": "🩹",
+          "zdroj": "POOP.BOLEST.pdf",
+          "kluce": "analgézia VAS opioidy"
+        },
+        {
+          "id": "glp1",
+          "nazov": "GLP-1RA perioperačne",
+          "subor": "glp1.html",
+          "ikona": "⚖️",
+          "zdroj": "SP GLP-1RA .pdf",
+          "kluce": "semaglutid Ozempic Wegovy tirzepatid Mounjaro liraglutid lačnenie aspirácia"
+        }
       ]
     },
     {
       "nazov": "Kalkulačky",
       "kapitoly": [
-        {"id": "kalkulacka-vyziva", "nazov": "Kalkulačka výživy", "kalkulacka": "vyziva", "ikona": "🧮"}
+        {
+          "id": "kalkulacka-vazopresory",
+          "nazov": "Kalkulačka vazopresorov",
+          "kalkulacka": "vazopresory",
+          "ikona": "🧮",
+          "kluce": "noradrenalín adrenalín dobutamín milrinon levosimendan argipressín angiotenzín landiolol ml/h"
+        },
+        {
+          "id": "kalkulacka-antitrombotika",
+          "nazov": "Antitrombotiká pred výkonom",
+          "kalkulacka": "antitrombotika",
+          "ikona": "🧮",
+          "kluce": "kedy vysadiť NOAC warfarín LMWH klopidogrel ASA"
+        },
+        {
+          "id": "kalkulacka-vyziva",
+          "nazov": "Kalkulačka výživy",
+          "kalkulacka": "vyziva",
+          "ikona": "🧮"
+        }
       ]
     }
   ]
