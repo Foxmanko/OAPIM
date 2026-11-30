@@ -55,19 +55,63 @@
   const PHRASES = [
     [/\bstredn\S* arterialn\S* tlak\S*/g, 'map'], [/\bpriemern\S* arterialn\S* tlak\S*/g, 'map'],
     [/\bsystolick\S* tlak\S*/g, 'tks'], [/\bkrvn\S* tlak\S*/g, 'tk'],
-    [/\bporanen\S* mozg\S*/g, 'tbi'], [/\btraumatick\S* poranen\S* mozg\S*/g, 'tbi'],
-    [/\bnahrad\S* funkci\S* oblicie\S*/g, 'cvvhd'], [/\bacidobazick\S* rovnovah\S*/g, 'ph']
+    [/\btraumatick\S* poranen\S* mozg\S*/g, 'tbi'], [/\bporanen\S* mozg\S*/g, 'tbi'], [/\bporanen\S* hlav\S*/g, 'tbi'],
+    [/\bnahrad\S* funkci\S* oblicie\S*/g, 'cvvhd'], [/\bacidobazick\S* rovnovah\S*/g, 'ph'],
+    [/\bmrazen\S* plazm\S*/g, 'ffp'], [/\bprotrombinov\S* komplex\S*/g, 'pcc'],
+    [/\bhlbok\S* zil\S* tromboz\S*/g, 'hzt'], [/\bplucn\S* embol\S*/g, 'pe'],
+    [/\bcievn\S* mozgov\S* prihod\S*/g, 'ncmp'], [/\bakutn\S* koronarn\S* syndrom\S*/g, 'aks'],
+    [/\bfibrilac\S* predsien\S*/g, 'fip'], [/\bklirens\S* kreatinin\S*/g, 'crcl'],
+    [/\bumel\S* plucn\S* ventil\S*/g, 'upv'], [/\bneinvaziv\S* ventil\S*/g, 'niv'],
+    [/\bobtiazn\S* (intubac\S*|zaisten\S* dychac\S* ciest\S*)/g, 'das'], [/\bdychac\S* cest\S*/g, 'airway'],
+    [/\bglasgow\S*( coma)?( scale| skore| skal\S*)?/g, 'gcs'], [/\bintrakranialn\S* tlak\S*/g, 'icp'],
+    [/\bdualn\S* antiagreg\S*|\bdualn\S* antitrombocyt\S*/g, 'dapt'],
+    [/\bnemocnicn\S* informacn\S* system\S*/g, 'nis'], [/\bindex\S* telesn\S* hmotn\S*/g, 'bmi'],
+    [/\bidealn\S* (telesn\S* )?hmotn\S*/g, 'ibw'], [/\bnekardialn\S* (chirurg\S*|operac\S*|vykon\S*)/g, 'ncs']
   ];
+  // Skupiny rovnocenných výrazov (normalizované koreňe; ≤ 3 znaky = celé slovo)
   const SYN = [
-    ['map', 'stredn arterialn'], ['tbi', 'kraniotraum', 'poranen mozg'], ['tk', 'tks', 'tlak'],
-    ['cvvhd', 'crrt', 'cvvh', 'cvvhdf', 'dialyz', 'hemofiltr', 'nahrad funkci oblic'],
-    ['ph', 'acidobaz', 'acidoz', 'alkaloz'], ['uprav', 'riesen', 'resen', 'korekc', 'opatren'],
-    ['noradrenalin', 'norepinefrin'], ['adrenalin', 'epinefrin', 'adr'], ['vazopresin', 'argipresin', 'avp'],
-    ['heparin', 'ufh'], ['lmwh', 'enoxaparin', 'nizkomolekul', 'nadroparin'], ['noac', 'doac'],
-    ['asa', 'aspirin', 'acetylsalicyl'], ['krvacan', 'hemorag'], ['vyziv', 'nutric'],
-    ['k+', 'kali', 'draslik'], ['ca', 'kalci', 'vapnik', 'ica'], ['citrat', 'citrasol'],
-    ['rotem', 'viskoelast', 'tromboelast'], ['icp', 'intrakranial', 'vnutrolebk'],
-    ['umrt', 'exitus', 'smrt', 'zomr'], ['sepsa', 'septick'], ['glp', 'semaglutid', 'liraglutid', 'tirzepatid']
+    ['map', 'stredn arterialn'], ['tbi', 'kraniotraum', 'kraniocerebr'], ['tk', 'tks', 'tlak'],
+    ['icp', 'intrakranial', 'vnutrolebk'], ['cpp', 'cerebraln perfuz', 'perfuzn tlak'], ['gcs', 'glasgow'],
+    ['cvvhd', 'crrt', 'cvvh', 'cvvhdf', 'dialyz', 'hemofiltr', 'hemodiafiltr', 'eliminacn'], ['tpe', 'plazmafer', 'vymenn plazm'],
+    ['ph', 'acidobaz', 'acidoz', 'alkaloz', 'hco3', 'bikarbon'], ['uprav', 'riesen', 'resen', 'korekc', 'opatren'],
+    ['noradrenalin', 'norepinefrin'], ['adrenalin', 'epinefrin', 'adr'], ['vazopresin', 'vasopresin', 'argipresin', 'avp'],
+    ['vazopres', 'vasopres', 'vazoaktiv', 'katecholamin'], ['landiolol', 'betablok', 'rapibloc'], ['levosimendan', 'simdax'],
+    ['heparin', 'ufh', 'nefrakcion'], ['lmwh', 'enoxaparin', 'nizkomolekul', 'nadroparin', 'fraxiparin', 'dalteparin', 'clexane'],
+    ['noac', 'doac', 'noak', 'dabigatran', 'apixaban', 'rivaroxaban', 'edoxaban', 'xaban'], ['vka', 'warfarin', 'antagonist vitamin'],
+    ['asa', 'aspirin', 'acetylsalicyl', 'anopyrin'], ['dapt', 'dualn'], ['p2y12', 'klopidogrel', 'tikagrelor', 'ticagrelor', 'prasugrel'],
+    ['antiagreg', 'antitrombocyt'], ['antikoagul', 'antitrombot'], ['krvacan', 'hemorag', 'krvaca'], ['koagulopat', 'hemostaz', 'zrazanliv'],
+    ['fibrinogen', 'fibtem'], ['ffp', 'mrazen plazm'], ['pcc', 'protrombin', 'prothromplex', 'ocplex'], ['txa', 'tranexam', 'exacyl'],
+    ['fxiii', 'xiii', 'fibrogammin'], ['rotem', 'viskoelast', 'tromboelast', 'extem', 'intem', 'heptem', 'aptem'],
+    ['inr', 'quick'], ['aptt', 'apt'], ['trombocyt', 'plt', 'dostick', 'trombocytopen'], ['hit', 'heparinom indukovan'],
+    ['transfuz', 'krvn deriv', 'erytrocyt'],
+    ['vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],
+    ['ncmp', 'cmp', 'cievn mozg', 'iktus', 'stroke'], ['aks', 'akutn koronarn', 'stemi', 'nstemi', 'infarkt'],
+    ['pci', 'koronarn intervenc', 'stent'], ['cabg', 'bypass', 'aortokoronarn'], ['ichs', 'ischemick chorob srdc'],
+    ['ichdk', 'ischemick chorob dolnych'], ['fip', 'fibrilac', 'nvaf'], ['crcl', 'klirens', 'gfr', 'renaln insuf', 'obliciek'],
+    ['ncs', 'nekardialn', 'non cardiac'], ['spc', 'suhrn charakteristik'],
+    ['upv', 'uvp', 'ventilac', 'ventilator'], ['niv', 'neinvaziv'], ['hfno', 'hfnc', 'high flow', 'vysokoprietok'],
+    ['oti', 'intubac', 'intubov', 'orotrache'], ['sbt', 'spontann dychan'], ['weaning', 'odpajan', 'odvykan'],
+    ['das', 'obtiazn', 'difficult airway'], ['airway', 'dychac cest'], ['ecmo', 'mimotelov'],
+    ['atb', 'antibiot'], ['ngs', 'nazogastr', 'sond'], ['ekg', 'elektrokardiogr'],
+    ['usg', 'ultrazvuk', 'uzv', 'sono', 'pocus', 'echokardiogr', 'tte', 'tee', 'echo'], ['rtg', 'rontgen'],
+    ['ct', 'pocitacov tomograf'], ['mr', 'mri', 'magnetick rezonanc'], ['rush', 'rapid ultrasound'],
+    ['sepsa', 'septick', 'sepse'], ['crt', 'kapilarn navrat'], ['hr', 'srdcov frekvenc', 'pulz'],
+    ['svv', 'variabil tepov'], ['ppv', 'variabil pulzov'], ['svri', 'systemov cievn odpor'],
+    ['kpr', 'resuscitac', 'rkp'], ['dnr', 'neresuscit'], ['tiss', 'saps', 'skore'],
+    ['vas', 'nrs', 'vizualn analog', 'skal bolest'], ['analgez', 'analget', 'tisen bolest'],
+    ['nsa', 'nsaid', 'nesteroidn', 'ibuprofen', 'diklofenak', 'ketoprofen'],
+    ['peda', 'porodn epidural', 'epiduraln analgez'], ['ea', 'epiduraln anest'], ['sab', 'spinaln', 'subarachnoid'],
+    ['neuraxial', 'neuroaxial', 'centraln blokad'], ['ek', 'epiduraln katet'],
+    ['tap', 'transverz abdomin'], ['esp', 'erector spinae'], ['hellp', 'preeklamp', 'eklamp'],
+    ['glp', 'glp-1ra', 'glp-1', 'semaglutid', 'liraglutid', 'tirzepatid', 'dulaglutid', 'ozempic', 'wegovy', 'mounjaro', 'saxenda', 'rybelsus'],
+    ['nalacno', 'lacnost', 'hladovan'], ['aspirac', 'regurgit'],
+    ['bmi', 'obezit'], ['ibw', 'idealn hmotn'], ['vyziv', 'nutric', 'enteraln', 'parenteraln'], ['kalor', 'kcal', 'energet'],
+    ['protein', 'bielkovin', 'aminokysel'],
+    ['k+', 'kali', 'draslik', 'hyperkaliem', 'hypokaliem', 'kcl'], ['ca', 'kalci', 'vapnik', 'ica', 'cacl'],
+    ['mg2+', 'horcik', 'magnez', 'mgso4'], ['na+', 'natri', 'sodik', 'hyponatrem', 'hypernatrem'], ['fosfat', 'fosfor', 'hypofosfat'],
+    ['citrat', 'citrasol', 'rca'],
+    ['umrt', 'exitus', 'smrt', 'zomr', 'umrel'], ['pitv', 'obduk'], ['prijem', 'prijat', 'prijm'], ['prepust', 'dimis'],
+    ['vizit'], ['dekurz', 'zapis'], ['nis', 'nemocnicn system'], ['drg', 'kodovan'], ['konzil', 'konzult']
   ];
   const ENDINGS = ['ovanie', 'ovania', 'ovaniu', 'ovanim', 'eniach', 'eniami', 'ania', 'anie', 'eniu', 'enia', 'enie', 'ovat', 'ami', 'ach', 'ich', 'ych', 'ymi', 'imi', 'ovi', 'eho', 'emu', 'ymu', 'ov', 'om', 'ou', 'ej', 'ia', 'ie', 'iu', 'ii', 'ym', 'im', 'a', 'e', 'i', 'o', 'u', 'y'];
   function stem(w) {
@@ -88,7 +132,7 @@
       const s = stem(w);
       if (terms.some(t => t.stem === s)) return;
       const alts = [s];
-      SYN.forEach(g => { if (g.some(x => x === s || (x.length > 3 && s.length > 3 && (s.startsWith(x) || x.startsWith(s))))) g.forEach(x => { if (!alts.includes(x)) alts.push(x); }); });
+      SYN.forEach(g => { if (g.some(x => x === s || x === w || (!x.includes(' ') && x.length >= 5 && s.length >= 4 && (s.startsWith(x) || x.startsWith(s))))) g.forEach(x => { if (!alts.includes(x)) alts.push(x); }); });
       terms.push({ word: w, stem: s, alts: alts.map(mkAlt) });
     });
     return terms;
@@ -291,7 +335,7 @@
       const q = params.get('q') || '';
       main.innerHTML = renderResults(q);
       renderSide(null);
-      if (input.value !== q) input.value = q;
+      if (input.value.trim() !== q.trim()) input.value = q;
       $('.search').classList.toggle('has-q', !!q);
       document.title = 'Hľadať: ' + q + ' – ' + DATA.nazov;
       return;
