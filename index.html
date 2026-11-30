@@ -782,8 +782,8 @@ details.pdf-text p { margin: 6px 0; }
   (function buildIndex() {
     const tmp = document.createElement('div');
     chapters.forEach(k => {
-      const base = k.nazov + ' ' + (k.kluce || '');
-      index.push({ ch: k, sec: null, secTitle: '', text: k.nazov, kind: 'title', n: norm(base), ctx: '' });
+      const base = k.nazov;
+      index.push({ ch: k, sec: null, secTitle: '', text: k.nazov, kind: 'title', n: norm(k.nazov + ' ' + (k.kluce || '')), ctx: '' });
       if (!k.html) return;
       tmp.innerHTML = k.html;
       let sec = null, h2 = '', h3 = '', secTitle = '';
@@ -798,20 +798,21 @@ details.pdf-text p { margin: 6px 0; }
         const t = cellText(el);
         if (!t) return;
         let thead = '';
-        if (el.tagName === 'TR') { const tb = el.closest('table'); const th = tb && tb.querySelector('thead, tr'); if (th && th !== el) thead = th.textContent; }
+        if (el.tagName === 'TR') { const tb = el.closest('table'); const th = tb && (tb.querySelector('thead') || tb.querySelector('tr')); if (th && th !== el && !th.contains(el)) thead = Array.from(th.querySelectorAll('th, td')).map(c => c.textContent).join(' '); }
         index.push({ ch: k, sec, secTitle, text: t, kind: 'text', pi, n: norm(t), ctx: norm(base + ' ' + h2 + ' ' + h3 + ' ' + thead) });
       });
     });
   })();
 
   /* Spracovanie dotazu: stop-slová, koreň slova, skratky a synonymá */
-  const STOP = new Set('a aj ak ako aky aka ake akych ale alebo by co ci do k ku na nad o od po pod pre pri s so sa si u v vo z zo za ze je su ma mam treba ked kedy kde kolko ktory ktora ktore the of and jak pro'.split(' '));
+  const STOP = new Set('a aj ak ako aky aka ake akych ale alebo by co ci do k ku na nad o od po pod pre pri s so sa si u v vo z zo za ze je su ma mam treba ked kedy kde kolko ktory ktora ktore the of and jak pro pred cez podla pocas bez medzi robit urobit spravit podat podavat davat pouzit pouzivat mat byt potrebne nutne'.split(' '));
   const PHRASES = [
     [/\bstredn\S* arterialn\S* tlak\S*/g, 'map'], [/\bpriemern\S* arterialn\S* tlak\S*/g, 'map'],
     [/\bsystolick\S* tlak\S*/g, 'tks'], [/\bkrvn\S* tlak\S*/g, 'tk'],
     [/\btraumatick\S* poranen\S* mozg\S*/g, 'tbi'], [/\bporanen\S* mozg\S*/g, 'tbi'], [/\bporanen\S* hlav\S*/g, 'tbi'],
+    [/\bspinaln\S* anestez\S*/g, 'sab'], [/\bepiduraln\S* anestez\S*/g, 'ea'],
     [/\bnahrad\S* funkci\S* oblicie\S*/g, 'cvvhd'], [/\bacidobazick\S* rovnovah\S*/g, 'ph'],
-    [/\bmrazen\S* plazm\S*/g, 'ffp'], [/\bprotrombinov\S* komplex\S*/g, 'pcc'],
+    [/\bz?mrazen\S* plazm\S*/g, 'ffp'], [/\bprotrombinov\S* komplex\S*/g, 'pcc'],
     [/\bhlbok\S* zil\S* tromboz\S*/g, 'hzt'], [/\bplucn\S* embol\S*/g, 'pe'],
     [/\bcievn\S* mozgov\S* prihod\S*/g, 'ncmp'], [/\bakutn\S* koronarn\S* syndrom\S*/g, 'aks'],
     [/\bfibrilac\S* predsien\S*/g, 'fip'], [/\bklirens\S* kreatinin\S*/g, 'crcl'],
@@ -829,17 +830,17 @@ details.pdf-text p { margin: 6px 0; }
     ['cvvhd', 'crrt', 'cvvh', 'cvvhdf', 'dialyz', 'hemofiltr', 'hemodiafiltr', 'eliminacn'], ['tpe', 'plazmafer', 'vymenn plazm'],
     ['ph', 'acidobaz', 'acidoz', 'alkaloz', 'hco3', 'bikarbon'], ['uprav', 'riesen', 'resen', 'korekc', 'opatren'],
     ['noradrenalin', 'norepinefrin'], ['adrenalin', 'epinefrin', 'adr'], ['vazopresin', 'vasopresin', 'argipresin', 'avp'],
-    ['vazopres', 'vasopres', 'vazoaktiv', 'katecholamin'], ['landiolol', 'betablok', 'rapibloc'], ['levosimendan', 'simdax'],
-    ['heparin', 'ufh', 'nefrakcion'], ['lmwh', 'enoxaparin', 'nizkomolekul', 'nadroparin', 'fraxiparin', 'dalteparin', 'clexane'],
-    ['noac', 'doac', 'noak', 'dabigatran', 'apixaban', 'rivaroxaban', 'edoxaban', 'xaban'], ['vka', 'warfarin', 'antagonist vitamin'],
-    ['asa', 'aspirin', 'acetylsalicyl', 'anopyrin'], ['dapt', 'dualn'], ['p2y12', 'klopidogrel', 'tikagrelor', 'ticagrelor', 'prasugrel'],
+    ['>vazopres', 'vasopres', 'vazoaktiv', 'katecholamin'], ['landiolol', 'betablok', 'rapibloc'], ['levosimendan', 'simdax'],
+    ['heparin', 'ufh', 'nefrakcion'], ['>lmwh', 'enoxaparin', 'nizkomolekul', 'nadroparin', 'fraxiparin', 'dalteparin', 'clexane'],
+    ['>noac', 'doac', 'noak', 'dabigatran', 'apixaban', 'rivaroxaban', 'edoxaban', 'xaban'], ['vka', 'warfarin', 'antagonist vitamin'],
+    ['asa', 'aspirin', 'acetylsalicyl', 'anopyrin'], ['dapt', 'dualn'], ['>p2y12', 'klopidogrel', 'tikagrelor', 'ticagrelor', 'prasugrel'],
     ['antiagreg', 'antitrombocyt'], ['antikoagul', 'antitrombot'], ['krvacan', 'hemorag', 'krvaca'], ['koagulopat', 'hemostaz', 'zrazanliv'],
-    ['fibrinogen', 'fibtem'], ['ffp', 'mrazen plazm'], ['pcc', 'protrombin', 'prothromplex', 'ocplex'], ['txa', 'tranexam', 'exacyl'],
-    ['fxiii', 'xiii', 'fibrogammin'], ['rotem', 'viskoelast', 'tromboelast', 'extem', 'intem', 'heptem', 'aptem'],
+    ['fibrinogen', 'fibtem'], ['ffp', 'mrazen plazm', 'zmrazen plazm'], ['pcc', 'protrombin', 'prothromplex', 'ocplex'], ['txa', 'tranexam', 'exacyl'],
+    ['fxiii', 'xiii', 'fibrogammin'], ['>rotem', 'viskoelast', 'tromboelast', 'extem', 'intem', 'heptem', 'aptem'],
     ['inr', 'quick'], ['aptt', 'apt'], ['trombocyt', 'plt', 'dostick', 'trombocytopen'], ['hit', 'heparinom indukovan'],
     ['transfuz', 'krvn deriv', 'erytrocyt'],
-    ['vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],
-    ['ncmp', 'cmp', 'cievn mozg', 'iktus', 'stroke'], ['aks', 'akutn koronarn', 'stemi', 'nstemi', 'infarkt'],
+    ['>vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],
+    ['ncmp', 'cmp', 'cievn mozg', 'iktus', 'stroke'], ['>aks', 'akutn koronarn', 'stemi', 'nstemi', 'infarkt'],
     ['pci', 'koronarn intervenc', 'stent'], ['cabg', 'bypass', 'aortokoronarn'], ['ichs', 'ischemick chorob srdc'],
     ['ichdk', 'ischemick chorob dolnych'], ['fip', 'fibrilac', 'nvaf'], ['crcl', 'klirens', 'gfr', 'renaln insuf', 'obliciek'],
     ['ncs', 'nekardialn', 'non cardiac'], ['spc', 'suhrn charakteristik'],
@@ -847,17 +848,17 @@ details.pdf-text p { margin: 6px 0; }
     ['oti', 'intubac', 'intubov', 'orotrache'], ['sbt', 'spontann dychan'], ['weaning', 'odpajan', 'odvykan'],
     ['das', 'obtiazn', 'difficult airway'], ['airway', 'dychac cest'], ['ecmo', 'mimotelov'],
     ['atb', 'antibiot'], ['ngs', 'nazogastr', 'sond'], ['ekg', 'elektrokardiogr'],
-    ['usg', 'ultrazvuk', 'uzv', 'sono', 'pocus', 'echokardiogr', 'tte', 'tee', 'echo'], ['rtg', 'rontgen'],
+    ['>usg', 'ultrazvuk', 'uzv', 'sono', 'pocus', 'echokardiogr', 'tte', 'tee', 'echo'], ['rtg', 'rontgen'],
     ['ct', 'pocitacov tomograf'], ['mr', 'mri', 'magnetick rezonanc'], ['rush', 'rapid ultrasound'],
     ['sepsa', 'septick', 'sepse'], ['crt', 'kapilarn navrat'], ['hr', 'srdcov frekvenc', 'pulz'],
     ['svv', 'variabil tepov'], ['ppv', 'variabil pulzov'], ['svri', 'systemov cievn odpor'],
     ['kpr', 'resuscitac', 'rkp'], ['dnr', 'neresuscit'], ['tiss', 'saps', 'skore'],
     ['vas', 'nrs', 'vizualn analog', 'skal bolest'], ['analgez', 'analget', 'tisen bolest'],
-    ['nsa', 'nsaid', 'nesteroidn', 'ibuprofen', 'diklofenak', 'ketoprofen'],
+    ['>nsa', 'nsaid', 'nesteroidn', 'ibuprofen', 'diklofenak', 'ketoprofen'],
     ['peda', 'porodn epidural', 'epiduraln analgez'], ['ea', 'epiduraln anest'], ['sab', 'spinaln', 'subarachnoid'],
     ['neuraxial', 'neuroaxial', 'centraln blokad'], ['ek', 'epiduraln katet'],
     ['tap', 'transverz abdomin'], ['esp', 'erector spinae'], ['hellp', 'preeklamp', 'eklamp'],
-    ['glp', 'glp-1ra', 'glp-1', 'semaglutid', 'liraglutid', 'tirzepatid', 'dulaglutid', 'ozempic', 'wegovy', 'mounjaro', 'saxenda', 'rybelsus'],
+    ['>glp', 'glp-1ra', 'glp-1', 'semaglutid', 'liraglutid', 'tirzepatid', 'dulaglutid', 'ozempic', 'wegovy', 'mounjaro', 'saxenda', 'rybelsus'],
     ['nalacno', 'lacnost', 'hladovan'], ['aspirac', 'regurgit'],
     ['bmi', 'obezit'], ['ibw', 'idealn hmotn'], ['vyziv', 'nutric', 'enteraln', 'parenteraln'], ['kalor', 'kcal', 'energet'],
     ['protein', 'bielkovin', 'aminokysel'],
@@ -865,9 +866,9 @@ details.pdf-text p { margin: 6px 0; }
     ['mg2+', 'horcik', 'magnez', 'mgso4'], ['na+', 'natri', 'sodik', 'hyponatrem', 'hypernatrem'], ['fosfat', 'fosfor', 'hypofosfat'],
     ['citrat', 'citrasol', 'rca'],
     ['umrt', 'exitus', 'smrt', 'zomr', 'umrel'], ['pitv', 'obduk'], ['prijem', 'prijat', 'prijm'], ['prepust', 'dimis'],
-    ['vizit'], ['dekurz', 'zapis'], ['nis', 'nemocnicn system'], ['drg', 'kodovan'], ['konzil', 'konzult']
+    ['vizit'], ['vysad', 'preru', 'vynech', 'odstup'], ['dekurz', 'zapis'], ['nis', 'nemocnicn system'], ['drg', 'kodovan'], ['konzil', 'konzult']
   ];
-  const ENDINGS = ['ovanie', 'ovania', 'ovaniu', 'ovanim', 'eniach', 'eniami', 'ania', 'anie', 'eniu', 'enia', 'enie', 'ovat', 'ami', 'ach', 'ich', 'ych', 'ymi', 'imi', 'ovi', 'eho', 'emu', 'ymu', 'ov', 'om', 'ou', 'ej', 'ia', 'ie', 'iu', 'ii', 'ym', 'im', 'a', 'e', 'i', 'o', 'u', 'y'];
+  const ENDINGS = ['ujeme', 'avame', 'ovanie', 'ovania', 'ovaniu', 'ovanim', 'eniach', 'eniami', 'ania', 'anie', 'eniu', 'enia', 'enie', 'ovat', 'avat', 'ujem', 'ame', 'ime', 'eme', 'at', 'it', 'et', 'ami', 'ach', 'ich', 'ych', 'ymi', 'imi', 'ovi', 'eho', 'emu', 'ymu', 'ov', 'om', 'ou', 'ej', 'ia', 'ie', 'iu', 'ii', 'ym', 'im', 'a', 'e', 'i', 'o', 'u', 'y'];
   function stem(w) {
     if (w.length <= 4 || /[0-9+\-]/.test(w)) return w;
     let s = w;
@@ -876,7 +877,7 @@ details.pdf-text p { margin: 6px 0; }
     return s;
   }
   // Alternatíva = jedno alebo viac slov (všetky musia byť v odseku)
-  const mkAlt = str => str.split(' ').map(w => ({ w, short: w.length <= 3, re: w.length <= 3 ? new RegExp('(^|[^a-z0-9])' + w.replace(/[+\-]/g, '\\$&') + '(?![a-z])', 'g') : null }));
+  const mkAlt = str => str.split(' ').map(w => ({ w, short: w.length <= 3, re: w.length <= 3 ? new RegExp('(^|[^a-z0-9])' + w.replace(/[+\-]/g, '\\$&') + (w.length === 3 && /^[a-z]+$/.test(w) ? '[a-z]{0,2}' : '') + '(?![a-z])', 'g') : null }));
   function parseQuery(q) {
     let n = norm(q).replace(/[,;:!?()„“"]/g, ' ');
     for (const [re, rep] of PHRASES) n = n.replace(re, rep);
@@ -886,7 +887,16 @@ details.pdf-text p { margin: 6px 0; }
       const s = stem(w);
       if (terms.some(t => t.stem === s)) return;
       const alts = [s];
-      SYN.forEach(g => { if (g.some(x => x === s || x === w || (!x.includes(' ') && x.length >= 5 && s.length >= 4 && (s.startsWith(x) || x.startsWith(s))))) g.forEach(x => { if (!alts.includes(x)) alts.push(x); }); });
+      const hit = x => x === s || x === w || (!x.includes(' ') && x.length >= 5 && s.length >= 4 && (s.startsWith(x) || x.startsWith(s)));
+      const add = x => { if (!alts.includes(x)) alts.push(x); };
+      SYN.forEach(g => {
+        const dir = g[0][0] === '>'; const head = dir ? g[0].slice(1) : g[0];
+        const grp = [head].concat(g.slice(1));
+        if (dir && !hit(head) && grp.slice(0, 1).every(x => !hit(x))) {
+          // konkrétny liek/metóda: pridá len nadradený pojem a synonymá písané inak (nie súrodencov)
+          const m = grp.filter(hit); if (m.length) { add(head); m.forEach(add); }
+        } else if (grp.some(hit)) grp.forEach(add);
+      });
       terms.push({ word: w, stem: s, alts: alts.map(mkAlt) });
     });
     return terms;
@@ -917,26 +927,31 @@ details.pdf-text p { margin: 6px 0; }
   function search(q) {
     const terms = parseQuery(q);
     if (!terms.length) return { terms, full: [], partial: [] };
-    const allowMiss = terms.length >= 5 ? 2 : terms.length >= 3 ? 1 : 0;
+    // váha slova podľa vzácnosti (zriedkavé slová rozhodujú viac)
+    const N = index.length;
+    const hits = index.map(e => terms.map(t => matchTerm(e.n, t)));
+    terms.forEach((t, ti) => { const df = hits.filter(h => h[ti]).length; t.df = df; t.idf = Math.log(1 + N / (1 + df)); });
+    // slová, ktoré v príručke nie sú vôbec, sa do prahu nezapočítavajú (zobrazia sa ako „Chýba“)
+    terms.forEach(t => { t.known = t.df > 0 || index.some(e => e.ctx && matchTerm(e.ctx, t)); });
+    const total = terms.reduce((a, t) => a + (t.known ? t.idf : 0), 0);
     const full = [], partial = [];
-    for (const e of index) {
-      let score = 0, inText = 0; const miss = [], pos = [];
-      for (const t of terms) {
-        const m = matchTerm(e.n, t);
-        if (m) { inText++; score += m.w; pos.push(...m.pos); continue; }
-        if (e.ctx && matchTerm(e.ctx, t)) { score += 1; continue; }
+    index.forEach((e, ei) => {
+      let score = 0, inText = 0, got = 0; const miss = [], pos = [];
+      terms.forEach((t, ti) => {
+        const m = hits[ei][ti];
+        if (m) { inText++; got += t.idf; score += t.idf * m.w; pos.push(...m.pos); return; }
+        if (e.ctx && matchTerm(e.ctx, t)) { got += t.idf * 0.8; score += t.idf * 1.2; return; }
         miss.push(t.word);
-        if (miss.length > allowMiss) break;
-      }
-      if (miss.length > allowMiss || !inText) continue;
+      });
+      if (!inText) return;
+      if (miss.length && (miss.length >= terms.length || got < total * 0.5)) return;
       if (e.kind === 'title') score += miss.length ? 0 : 30;
-      else if (e.kind === 'head') score += 8;
+      else if (e.kind === 'head') score += 4;
       if (pos.length > 1 && Math.max(...pos) - Math.min(...pos) < 120) score += 3; // slová blízko seba
-      score += inText * 1.5;
       if (e.kind === 'text' && pos.some(x => x < 30)) score += 1.5; // výraz na začiatku odseku / v 1. stĺpci
       score -= Math.min(e.text.length / 400, 3);
-      (miss.length ? partial : full).push({ e, score, miss });
-    }
+      (miss.length ? partial : full).push({ e, score: miss.length ? score * Math.pow(got / total, 2) : score, miss });
+    });
     const dedupe = arr => { const seen = new Set(); return arr.sort((a, b) => b.score - a.score).filter(r => { const key = r.e.ch.id + '|' + r.e.text; if (seen.has(key)) return false; seen.add(key); return true; }); };
     return { terms, full: dedupe(full).slice(0, 60), partial: dedupe(partial).slice(0, full.length >= 5 ? 0 : 20) };
   }
@@ -1030,7 +1045,7 @@ details.pdf-text p { margin: 6px 0; }
   function renderResults(q) {
     const { terms, full, partial } = search(q);
     let h = '<div class="results"><h1>Výsledky pre „' + esc(q) + '“</h1>';
-    const syn = terms.filter(t => t.alts.length > 1).map(t => esc(t.word) + ' = ' + t.alts.slice(1).map(a => esc(a.map(x => x.w).join(' ') + '…')).join(', '));
+    const syn = terms.filter(t => t.alts.length > 1).map(t => esc(t.word) + ' = ' + t.alts.slice(1, 5).map(a => esc(a.map(x => x.w).join(' ') + '…')).join(', ') + (t.alts.length > 5 ? '…' : ''));
     if (syn.length) h += '<p class="r-note">Hľadám aj: ' + syn.join('; ') + '</p>';
     if (!full.length && !partial.length) h += '<p class="empty">V príručke sa to nenašlo. Skúste iné alebo kratšie slovo.</p>';
     if (!full.length && partial.length) h += '<p class="empty">Odsek so všetkými slovami sa nenašiel. Najbližšie zhody:</p>';
