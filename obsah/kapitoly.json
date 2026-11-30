@@ -39,6 +39,13 @@
           "subor": "drg.html",
           "ikona": "🔢",
           "zdroj": "DRG pre účely OAPIM.docx"
+        },
+        {
+          "id": "navrhy",
+          "nazov": "Návrhy na doplnenie príručky",
+          "kalkulacka": "navrhy",
+          "ikona": "💡",
+          "kluce": "návrh návrhy pripomienka doplnenie oprava chyba formulár"
         }
       ]
     },
@@ -243,5 +250,9 @@
         }
       ]
     }
-  ]
+  ],
+  "navrhy": {
+    "formular": "",
+    "tabulka_csv": ""
+  }
 }

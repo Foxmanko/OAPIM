@@ -239,3 +239,6 @@ details.grp > summary::before { content: '▸'; color: var(--accent); transition
 details.grp[open] > summary::before { transform: rotate(90deg); }
 details.grp .grp-n { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 2px 8px; }
 details.grp > .tiles { padding: 0 12px 12px; }
+
+.nv-list li { margin: 6px 0; }
+.nv-list li.nv-done { color: var(--muted); text-decoration: line-through; }
