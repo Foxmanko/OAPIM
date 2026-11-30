@@ -39,13 +39,6 @@
           "subor": "drg.html",
           "ikona": "🔢",
           "zdroj": "DRG pre účely OAPIM.docx"
-        },
-        {
-          "id": "navrhy",
-          "nazov": "Návrhy na doplnenie príručky",
-          "kalkulacka": "navrhy",
-          "ikona": "💡",
-          "kluce": "návrh návrhy pripomienka doplnenie oprava chyba formulár"
         }
       ]
     },
@@ -247,6 +240,18 @@
           "kalkulacka": "viskoelastika",
           "ikona": "🧮",
           "kluce": "ROTEM ClotPro viskoelastické FIBTEM EXTEM INTEM HEPTEM FIB-test EX-test IN-test HI-test AP-test A5 CT ML fibrinogén trombocyty PCC FFP TXA protamín koagulopatia krvácanie"
+        }
+      ]
+    },
+    {
+      "nazov": "Návrhy",
+      "kapitoly": [
+        {
+          "id": "navrhy",
+          "nazov": "Návrhy na doplnenie príručky",
+          "kalkulacka": "navrhy",
+          "ikona": "💡",
+          "kluce": "návrh návrhy pripomienka doplnenie oprava chyba formulár"
         }
       ]
     }
