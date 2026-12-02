@@ -287,10 +287,10 @@
         },
         {
           "id": "kalkulacka-chadsvasc",
-          "nazov": "CHA₂DS₂-VASc skóre",
+          "nazov": "CHA₂DS₂-VA skóre",
           "kalkulacka": "chadsvasc",
           "ikona": "❤️",
-          "kluce": "CHA2DS2-VASc CHADS-VASc chadsvasc CHA2DS2VASc fibrilácia predsiení riziko NCMP antikoagulácia skóre"
+          "kluce": "CHA2DS2-VA CHADS-VA CHADVAS chadsva CHA2DS2VA ESC 2024 CHA2DS2-VASc CHADS-VASc chadsvasc CHA2DS2VASc fibrilácia predsiení riziko NCMP antikoagulácia skóre"
         }
       ]
     },

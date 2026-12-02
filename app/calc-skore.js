@@ -1,5 +1,5 @@
 /* Menšie kalkulačky (vzorce odsúhlasil Michal 2. 12. 2026):
-   Horowitzov index, NLR, CHA2DS2-VASc, očakávané PCO2 (Winters / metabolická alkalóza). */
+   Horowitzov index, NLR, CHA2DS2-VA (ESC 2024, bez bodu za pohlavie), očakávané PCO2 (Winters / metabolická alkalóza). */
 (function () {
   'use strict';
   const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) ? x : null; };
@@ -41,11 +41,11 @@
     root.addEventListener('input', go); go();
   };
 
-  /* CHA2DS2-VASc */
+  /* CHA2DS2-VA (ESC 2024) */
   const CHA = [
     ['C', 'Srdcové zlyhanie', 1], ['H', 'Hypertenzia', 1], ['A2', 'Vek ≥ 75 rokov', 2], ['D', 'Diabetes mellitus', 1],
     ['S2', 'NCMP / TIA / tromboembólia v anamnéze', 2], ['V', 'Cievne ochorenie (IM, PAD, plak v aorte)', 1],
-    ['A', 'Vek 65 – 74 rokov', 1], ['Sc', 'Ženské pohlavie', 1]
+    ['A', 'Vek 65 – 74 rokov', 1]
   ];
   window.KALKULACKY.chadsvasc = function (root) {
     root.innerHTML = `<div class="calc"><ul class="cha-list">${CHA.map(c => `<li><label class="at-check"><input type="checkbox" data-k="${c[0]}" data-p="${c[2]}"> <span>${c[1]} <b>+${c[2]}</b></span></label></li>`).join('')}</ul></div>
@@ -55,7 +55,7 @@
         const other = root.querySelector('input[data-k="' + (e.target.dataset.k === 'A2' ? 'A' : 'A2') + '"]'); other.checked = false; // vekové kategórie sa vylučujú
       }
       const s = Array.from(root.querySelectorAll('input:checked')).reduce((a, x) => a + +x.dataset.p, 0);
-      root.querySelector('#ch-out').innerHTML = '<div class="kv"><div><small>CHA₂DS₂-VASc</small><b>' + s + ' / 9</b></div></div>';
+      root.querySelector('#ch-out').innerHTML = '<div class="kv"><div><small>CHA₂DS₂-VA</small><b>' + s + ' / 8</b></div></div><p class="hint">CHA₂DS₂-VA (ESC 2024) – bez bodu za ženské pohlavie.</p>';
     };
     root.addEventListener('change', go); go();
   };
