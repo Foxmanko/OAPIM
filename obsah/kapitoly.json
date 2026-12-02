@@ -208,6 +208,22 @@
           "ikona": "⚖️",
           "zdroj": "SP GLP-1RA .pdf",
           "kluce": "semaglutid Ozempic Wegovy tirzepatid Mounjaro liraglutid lačnenie aspirácia"
+        },
+        {
+          "id": "rsi",
+          "nazov": "RSI – intubácia kriticky chorého pacienta",
+          "subor": "rsi.html",
+          "ikona": "🫁",
+          "zdroj": "OAPIM odporúčania_RSI.pdf",
+          "kluce": "RSI rapid sequence intubácia indukcia crash RSI DSI delayed sequence LEMON Mallampati Cormack Lehane BURP bužia sniffing HELP MILS preoxygenácia apnoe oxygenácia ketamín propofol suxametónium rokurónium koniotómia check-list push-dose adrenalín"
+        },
+        {
+          "id": "ileus",
+          "nazov": "Manažment pacienta s ileóznym stavom",
+          "subor": "ileus.html",
+          "ikona": "🩺",
+          "zdroj": "Štandardný postup pre manažment pacienta s.docx",
+          "kluce": "ileus ileózny stav obštrukcia čreva náhla brušná príhoda NGS nazogastrická sonda aspirácia perioperačný manažment"
         }
       ]
     },

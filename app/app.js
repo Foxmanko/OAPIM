@@ -95,6 +95,7 @@
     ['ncs', 'nekardialn', 'non cardiac'], ['spc', 'suhrn charakteristik'],
     ['upv', 'uvp', 'ventilac', 'ventilator'], ['niv', 'neinvaziv'], ['hfno', 'hfnc', 'high flow', 'vysokoprietok'],
     ['oti', 'intubac', 'intubov', 'orotrache'], ['sbt', 'spontann dychan'], ['weaning', 'odpajan', 'odvykan'],
+    ['rsi', 'rapid sequence', 'crash', 'dsi'], ['ileus', 'ilezn', 'obstrukc crev'], ['ngs', 'nazogastr', 'sond'], ['koniotomi', 'cricothyr', 'fona'],
     ['das', 'obtiazn', 'difficult airway'], ['airway', 'dychac cest'], ['ecmo', 'mimotelov'],
     ['atb', 'antibiot'], ['ngs', 'nazogastr', 'sond'], ['ekg', 'elektrokardiogr'],
     ['>usg', 'ultrazvuk', 'uzv', 'sono', 'pocus', 'echokardiogr', 'tte', 'tee', 'echo'], ['rtg', 'rontgen'],
