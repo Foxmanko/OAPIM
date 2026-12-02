@@ -39,7 +39,8 @@
     <div class="calc" id="ve-ocr" hidden>
       <h2>Odfotiť obrazovku prístroja</h2>
       <p class="hint">Hodnoty sa rozpoznajú priamo v tomto zariadení, fotka sa nikam neodosiela. Pri prvom použití sa stiahne asi 10 MB, potom to funguje aj offline.</p>
-      <label class="btn ocr-btn"><input type="file" accept="image/*" capture="environment" id="ve-photo" hidden>📷 Odfotiť / vybrať fotku obrazovky</label>
+      <label class="btn ocr-btn"><input type="file" accept="image/*" capture="environment" id="ve-photo" hidden>📷 Odfotiť obrazovku</label>
+      <label class="btn ocr-btn"><input type="file" accept="image/*" id="ve-photo-gal" hidden>🖼️ Vybrať fotku z galérie</label>
       <div id="ve-ocr-st"></div>
     </div>
     <div class="calc">
@@ -71,12 +72,12 @@
     const seg = $('#ve-dev');
     seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dev = b.dataset.v; try { localStorage.setItem('oapim-ve-dev', dev); } catch (x) { /* bez úložiska */ } setDev(); calc(); });
     root.addEventListener('input', e => { if (e.target.classList.contains('ocr-filled')) e.target.classList.remove('ocr-filled'); calc(); });
-    root.addEventListener('change', e => { if (e.target.id !== 've-photo') calc(); });
+    root.addEventListener('change', e => { if (!/^ve-photo/.test(e.target.id)) calc(); });
     let ocrPending = false;
     if (window.VE_OCR && window.VE_OCR.available()) {
       $('#ve-ocr').hidden = false;
       const st = $('#ve-ocr-st');
-      $('#ve-photo').addEventListener('change', async e => {
+      const onPhoto = async e => {
         const file = e.target.files && e.target.files[0]; e.target.value = '';
         if (!file) return;
         st.innerHTML = '<p class="hint" id="ve-ocr-prog">Rozpoznávam text…</p>';
@@ -101,7 +102,9 @@
         } catch (err) {
           st.innerHTML = '<p class="warn">Rozpoznávanie zlyhalo: ' + (err && err.message ? err.message : err) + '. Zadajte hodnoty ručne.</p>';
         }
-      });
+      };
+      $('#ve-photo').addEventListener('change', onPhoto);
+      $('#ve-photo-gal').addEventListener('change', onPhoto);
       root.addEventListener('click', e => { if (e.target.id === 've-ocr-ok') { ocrPending = false; root.querySelectorAll('.ocr-filled').forEach(x => x.classList.remove('ocr-filled')); calc(); } });
     }
     setDev(); calc();
