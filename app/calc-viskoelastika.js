@@ -36,6 +36,12 @@
       <div class="seg" id="ve-dev"><button type="button" data-v="rotem">ROTEM</button><button type="button" data-v="clotpro">ClotPro</button></div>
       <p class="hint" id="ve-devnote"></p>
     </div>
+    <div class="calc" id="ve-ocr" hidden>
+      <h2>Odfotiť obrazovku prístroja</h2>
+      <p class="hint">Hodnoty sa rozpoznajú priamo v tomto zariadení, fotka sa nikam neodosiela. Pri prvom použití sa stiahne asi 10 MB, potom to funguje aj offline.</p>
+      <label class="btn ocr-btn"><input type="file" accept="image/*" capture="environment" id="ve-photo" hidden>📷 Odfotiť / vybrať fotku obrazovky</label>
+      <div id="ve-ocr-st"></div>
+    </div>
     <div class="calc">
       <h2>Hodnoty</h2>
       <div class="grid">
@@ -64,8 +70,40 @@
     const $ = s => root.querySelector(s);
     const seg = $('#ve-dev');
     seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dev = b.dataset.v; try { localStorage.setItem('oapim-ve-dev', dev); } catch (x) { /* bez úložiska */ } setDev(); calc(); });
-    root.addEventListener('input', calc);
-    root.addEventListener('change', calc);
+    root.addEventListener('input', e => { if (e.target.classList.contains('ocr-filled')) e.target.classList.remove('ocr-filled'); calc(); });
+    root.addEventListener('change', e => { if (e.target.id !== 've-photo') calc(); });
+    let ocrPending = false;
+    if (window.VE_OCR && window.VE_OCR.available()) {
+      $('#ve-ocr').hidden = false;
+      const st = $('#ve-ocr-st');
+      $('#ve-photo').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0]; e.target.value = '';
+        if (!file) return;
+        st.innerHTML = '<p class="hint" id="ve-ocr-prog">Rozpoznávam text…</p>';
+        const labels = { 'loading tesseract core': 'Načítavam rozpoznávanie…', 'initializing tesseract': 'Pripravujem…', 'loading language traineddata': 'Načítavam jazykové dáta…', 'initializing api': 'Pripravujem…', 'recognizing text': 'Rozpoznávam text' };
+        try {
+          const r = await window.VE_OCR.recognize(file, (stat, pr) => { const el = $('#ve-ocr-prog'); if (el) el.textContent = (labels[stat] || stat) + (stat === 'recognizing text' && pr ? ' ' + Math.round(pr * 100) + ' %' : ''); });
+          if (r.dev && r.dev !== dev) { dev = r.dev; try { localStorage.setItem('oapim-ve-dev', dev); } catch (x) { /* bez úložiska */ } setDev(); }
+          const F = window.VE_OCR.FIELDS, T = DEV[dev].t, got = [], miss = [], unsure = [];
+          Object.keys(F).forEach(k => {
+            const el = $('#ve-' + k); if (!el || (k === 'apml' && dev !== 'clotpro')) return;
+            el.classList.remove('ocr-filled');
+            if (r.values[k] !== undefined) { el.value = String(r.values[k]).replace('.', ','); el.classList.add('ocr-filled'); got.push(T[k] + ' ' + el.value); }
+            else { el.value = ''; (r.conflict && r.conflict.includes(k) ? unsure : miss).push(T[k]); }
+          });
+          const url = URL.createObjectURL(file);
+          st.innerHTML = (got.length
+            ? '<div class="box take"><p><b>⚠ Skontrolujte každú hodnotu s obrazovkou prístroja.</b> Rozpoznávanie textu sa môže pomýliť (napr. 5 a S, 0 a O, desatinná čiarka). Rozpoznané (' + (r.dev ? DEV[r.dev].n : DEV[dev].n) + '): ' + got.join(' · ') + '.' + (unsure.length ? ' Nejednoznačne prečítané (nevyplnené): ' + unsure.join(', ') + '.' : '') + (miss.length ? ' Nerozpoznané: ' + miss.join(', ') + '.' : '') + (unsure.length || miss.length ? ' Doplňte ručne.' : '') + '</p></div>'
+            : '<p class="warn">Hodnoty sa nepodarilo rozpoznať. Skúste fotku zblízka, rovno na obrazovku, bez odleskov, alebo zadajte hodnoty ručne.</p>') +
+            '<figure class="schema"><img src="' + url + '" alt="Odfotená obrazovka"><figcaption>Vaša fotka (na porovnanie, nikam sa neodosiela)</figcaption></figure>';
+          ocrPending = got.length > 0;
+          calc();
+        } catch (err) {
+          st.innerHTML = '<p class="warn">Rozpoznávanie zlyhalo: ' + (err && err.message ? err.message : err) + '. Zadajte hodnoty ručne.</p>';
+        }
+      });
+      root.addEventListener('click', e => { if (e.target.id === 've-ocr-ok') { ocrPending = false; root.querySelectorAll('.ocr-filled').forEach(x => x.classList.remove('ocr-filled')); calc(); } });
+    }
     setDev(); calc();
 
     function setDev() {
@@ -88,6 +126,10 @@
       const ac = $('#ve-ac').value, eca = cp ? $('#ve-eca').value : '', rvv = cp ? $('#ve-rvv').value : '';
       const tbi = $('#ve-tbi').checked, mass = cp && $('#ve-mass').checked, poly = !cp && $('#ve-poly').checked;
       const out = $('#ve-out');
+      if (ocrPending) {
+        out.innerHTML = '<p><b>Hodnoty boli predvyplnené z fotky.</b> Porovnajte ich s obrazovkou prístroja (žlto označené polia), opravte prípadné chyby a potvrďte.</p><button type="button" class="btn" id="ve-ocr-ok">Hodnoty som skontroloval/a – vyhodnotiť</button>';
+        return;
+      }
       if (fib === null && exa5 === null && exct === null && exml === null && inct === null) {
         out.innerHTML = '<p class="hint">Zadajte aspoň ' + T.fib + ', ' + T.exa5 + ' a ' + T.exct + '.</p>'; return;
       }
