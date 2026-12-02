@@ -82,7 +82,7 @@
         st.innerHTML = '<p class="hint" id="ve-ocr-prog">Rozpoznávam text…</p>';
         const labels = { 'loading tesseract core': 'Načítavam rozpoznávanie…', 'initializing tesseract': 'Pripravujem…', 'loading language traineddata': 'Načítavam jazykové dáta…', 'initializing api': 'Pripravujem…', 'recognizing text': 'Rozpoznávam text' };
         try {
-          const r = await window.VE_OCR.recognize(file, (stat, pr) => { const el = $('#ve-ocr-prog'); if (el) el.textContent = (labels[stat] || stat) + (stat === 'recognizing text' && pr ? ' ' + Math.round(pr * 100) + ' %' : ''); });
+          const r = await window.VE_OCR.recognize(file, (stat, pr) => { const el = $('#ve-ocr-prog'); if (!el || stat === 'recognizing text') return; el.textContent = stat === 'pass' ? 'Rozpoznávam text… ' + Math.round(pr * 100) + ' %' : (labels[stat] || 'Pripravujem…'); });
           if (r.dev && r.dev !== dev) { dev = r.dev; try { localStorage.setItem('oapim-ve-dev', dev); } catch (x) { /* bez úložiska */ } setDev(); }
           const F = window.VE_OCR.FIELDS, T = DEV[dev].t, got = [], miss = [], unsure = [];
           Object.keys(F).forEach(k => {
