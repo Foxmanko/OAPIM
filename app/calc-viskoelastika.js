@@ -172,7 +172,7 @@
             const r = inct / hict;
             if (r > D.ratio) b += '<p>IN-test CT / HI-test CT = ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' &gt; 1,25</p>' + hep;
             else if (hict > D.hiBad) b += '<p>HI-test CT ' + f0(hict) + ' s &gt; 185 s – predĺženie trvá</p>' + def;
-            else { b += '<p class="warn">⚠ Pomer IN/HI ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' ≤ 1,25 a HI-test CT ' + f0(hict) + ' s ≤ 185 s.</p><p><b>Upresnenie OAPIM (2. 12. 2026):</b> Hodnotiť ako <b>účinok heparínu</b>; v prípade masívneho krvácania podať <b>protamín sulfát</b>, ak pacient bral heparín alebo LMWH.</p>'; todo.push('Účinok heparínu – pri masívnom krvácaní protamín sulfát (ak heparín/LMWH)'); }
+            else { b += '<p class="warn">⚠ Pomer IN/HI ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' ≤ 1,25 a HI-test CT ' + f0(hict) + ' s ≤ 185 s.</p><p><b>Upresnenie OAPIM (2. 12. 2026):</b> Hodnotiť ako <b>účinok heparínu</b>; v prípade masívneho krvácania podať <b>protamín sulfát 25 mg i.v.</b>, ak pacient bral heparín alebo LMWH.</p>'; todo.push('Účinok heparínu – pri masívnom krvácaní protamín sulfát 25 mg i.v. (ak heparín/LMWH)'); }
           } else {
             b += hict < D.intemBad ? '<p>HEPTEM CT ' + f0(hict) + ' s &lt; 240 s – CT sa normalizuje</p>' + hep : '<p>HEPTEM CT ' + f0(hict) + ' s – CT ostáva predĺžený</p>' + def;
           }
