@@ -122,6 +122,11 @@
         <div class="field"><label for="at-crcl">Klírens kreatinínu (ml/min)</label><input id="at-crcl" inputmode="decimal" autocomplete="off" placeholder="nepovinné"></div>
         <div class="field"><label for="at-when">Plánovaný výkon (dátum a čas)</label><input id="at-when" type="datetime-local"></div>
       </div>
+      <details class="at-cc" style="margin-top:10px"><summary>Vypočítať CrCl z kreatinínu (Cockcroft–Gault)</summary>
+        <div style="margin-top:10px">${window.CRCL ? window.CRCL.form('atc') : ''}</div>
+        <div class="field" style="margin-top:10px"><label>Do intervalov použiť</label><div class="seg" id="atc-use"><button type="button" data-v="rec" class="on">CrCl s odporúčanou hmotnosťou</button><button type="button" data-v="act">CrCl so skutočnou hmotnosťou (SPC)</button></div></div>
+        <div id="atc-out"></div>
+      </details>
     </div>
     <div class="calc">
       <h2>2. Lieky pacienta</h2>
@@ -144,6 +149,19 @@
       const seg = row.querySelector('.seg');
       if (seg) seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
     });
+    // výpočet CrCl → vyplní pole klírensu
+    const ccCalc = () => {
+      if (!window.CRCL) return;
+      const r = window.CRCL.compute(window.CRCL.read(root, 'atc'));
+      $('#atc-out').innerHTML = window.CRCL.result(r);
+      if (r) { const use = root.querySelector('#atc-use button.on').dataset.v; $('#at-crcl').value = Math.round(use === 'act' ? r.actual : r.crcl); }
+    };
+    if (window.CRCL) {
+      window.CRCL.wireSex(root, 'atc', () => { ccCalc(); calc(); });
+      const useSeg = $('#atc-use');
+      useSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; useSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ccCalc(); calc(); });
+      root.querySelector('.at-cc').addEventListener('input', ccCalc, true);
+    }
     root.addEventListener('input', calc);
     root.addEventListener('change', calc);
 

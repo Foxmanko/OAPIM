@@ -226,7 +226,14 @@
           "nazov": "Antitrombotiká pred výkonom",
           "kalkulacka": "antitrombotika",
           "ikona": "🧮",
-          "kluce": "kedy vysadiť NOAC warfarín LMWH klopidogrel ASA"
+          "kluce": "kedy vysadiť NOAC warfarín LMWH klopidogrel ASA CrCl klírens kreatinínu"
+        },
+        {
+          "id": "kalkulacka-crcl",
+          "nazov": "Klírens kreatinínu (Cockcroft–Gault)",
+          "kalkulacka": "crcl",
+          "ikona": "🧮",
+          "kluce": "CrCl klírens kreatinínu Cockcroft Gault kreatinín obličky renálna funkcia GFR IBW ideálna hmotnosť upravená hmotnosť"
         },
         {
           "id": "kalkulacka-vyziva",

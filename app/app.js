@@ -89,7 +89,7 @@
     ['>vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],
     ['ncmp', 'cmp', 'cievn mozg', 'iktus', 'stroke'], ['>aks', 'akutn koronarn', 'stemi', 'nstemi', 'infarkt'],
     ['pci', 'koronarn intervenc', 'stent'], ['cabg', 'bypass', 'aortokoronarn'], ['ichs', 'ischemick chorob srdc'],
-    ['ichdk', 'ischemick chorob dolnych'], ['fip', 'fibrilac', 'nvaf'], ['crcl', 'klirens', 'gfr', 'renaln insuf', 'obliciek'],
+    ['ichdk', 'ischemick chorob dolnych'], ['fip', 'fibrilac', 'nvaf'], ['crcl', 'clcr', 'klirens', 'cockcroft', 'gfr', 'renaln insuf', 'obliciek'],
     ['ncs', 'nekardialn', 'non cardiac'], ['spc', 'suhrn charakteristik'],
     ['upv', 'uvp', 'ventilac', 'ventilator'], ['niv', 'neinvaziv'], ['hfno', 'hfnc', 'high flow', 'vysokoprietok'],
     ['oti', 'intubac', 'intubov', 'orotrache'], ['sbt', 'spontann dychan'], ['weaning', 'odpajan', 'odvykan'],
