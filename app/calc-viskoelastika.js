@@ -110,8 +110,8 @@
         let b = '<p><b>' + T.fib + ' ≥ ' + D.fibOk + ' mm:</b> hladina fibrinogénu je dostatočná. → prejdi na KROK 2.</p>';
         if (cp) b += '<p class="hint">Pri masívnom krvácaní cieľ ' + T.fib + ' ≥ ' + D.fibMassive + ' mm.</p>';
         if (cp && mass && fib < D.fibMassive) {
-          b += '<p class="warn">⚠ Masívne krvácanie a ' + T.fib + ' ' + f1(fib) + ' mm je pod cieľom ≥ ' + D.fibMassive + ' mm. Algoritmus neuvádza dávku fibrinogénu pre túto situáciu.</p>';
-          amb.push('masívne krvácanie s FIB-test A5 10 – 11 mm (cieľ ≥ 12 mm) – dávka nie je uvedená');
+          b += '<p class="warn">⚠ Masívne krvácanie a ' + T.fib + ' ' + f1(fib) + ' mm je pod cieľom ≥ ' + D.fibMassive + ' mm.</p><p><b>Upresnenie OAPIM (2. 12. 2026):</b> Ak je FIB-test A5 10 – 11 mm a pokračuje masívne krvácanie: <b>1 – 2 g fibrinogénu</b> alebo postup konzultuj s atestovaným lekárom.</p>';
+          todo.push('Fibrinogén 1 – 2 g alebo konzultácia s atestovaným lekárom');
         }
         step('KROK 1 · Fibrinogén (' + T.fib + ' ' + f1(fib) + ' mm)', mass && cp && fib < D.fibMassive ? 'bad' : 'ok', b);
       }
@@ -152,7 +152,7 @@
           if (cp) {
             if (apml === null) b += '<p>Konfirmácia: zlepšenie koagula v AP-test (AP-test ML &lt; 13 %). Zadajte AP-test ML.</p>' + txaB;
             else if (apml < 13) b += '<p>AP-test ML ' + f1(apml) + ' % &lt; 13 % → <b>potvrdená hyperfibrinolýza</b>.</p>' + txaB;
-            else { b += '<p class="warn">⚠ AP-test ML ' + f1(apml) + ' % ≥ 13 % – zlepšenie v AP-test sa nepotvrdilo. Algoritmus túto situáciu nepopisuje.</p>'; amb.push('EX-test ML ≥ 13 % bez zlepšenia v AP-test – postup nie je uvedený'); }
+            else { b += '<p class="warn">⚠ AP-test ML ' + f1(apml) + ' % ≥ 13 % – zlepšenie v AP-test sa nepotvrdilo. </p><p><b>Upresnenie OAPIM (2. 12. 2026):</b> Mysli na <b>deficit faktora XIII</b>, vyšetri jeho hladinu a <b>TXA zatiaľ nepodávaj</b> – konzultuj atestovaného lekára.</p>'; todo.push('TXA zatiaľ nie – vyšetri FXIII, konzultuj atestovaného lekára'); }
           } else b += txaB;
           step('A · Hyperfibrinolýza', 'bad', b);
           if (!cp || (apml !== null && apml < 13)) todo.push('TXA');
@@ -172,7 +172,7 @@
             const r = inct / hict;
             if (r > D.ratio) b += '<p>IN-test CT / HI-test CT = ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' &gt; 1,25</p>' + hep;
             else if (hict > D.hiBad) b += '<p>HI-test CT ' + f0(hict) + ' s &gt; 185 s – predĺženie trvá</p>' + def;
-            else { b += '<p class="warn">⚠ Pomer IN/HI ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' ≤ 1,25 a HI-test CT ' + f0(hict) + ' s ≤ 185 s – algoritmus túto kombináciu nepopisuje.</p>'; amb.push('IN-test CT > 187 s, pomer IN/HI ≤ 1,25 a HI-test CT ≤ 185 s – postup nie je uvedený'); }
+            else { b += '<p class="warn">⚠ Pomer IN/HI ' + (Math.round(r * 100) / 100).toLocaleString('sk-SK') + ' ≤ 1,25 a HI-test CT ' + f0(hict) + ' s ≤ 185 s.</p><p><b>Upresnenie OAPIM (2. 12. 2026):</b> Hodnotiť ako <b>účinok heparínu</b>; v prípade masívneho krvácania podať <b>protamín sulfát</b>, ak pacient bral heparín alebo LMWH.</p>'; todo.push('Účinok heparínu – pri masívnom krvácaní protamín sulfát (ak heparín/LMWH)'); }
           } else {
             b += hict < D.intemBad ? '<p>HEPTEM CT ' + f0(hict) + ' s &lt; 240 s – CT sa normalizuje</p>' + hep : '<p>HEPTEM CT ' + f0(hict) + ' s – CT ostáva predĺžený</p>' + def;
           }
