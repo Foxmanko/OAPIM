@@ -18,7 +18,7 @@
     ['edox', 'Edoxaban', ['nízka dávka', 'vysoká dávka']], ['dabi', 'Dabigatran', ['nízka dávka', 'vysoká dávka']],
     ['lmwh', 'LMWH (enoxaparín, nadroparín, dalteparín)', ['nízka (profylaktická)', 'vysoká (terapeutická)']],
     ['fonda', 'Fondaparinux', ['≤ 2,5 mg/deň', '> 2,5 mg/deň']],
-    ['ufhiv', 'UFH i.v.'], ['ufhsc', 'UFH s.c.', ['nízka dávka', 'vysoká dávka']]
+    ['ufhiv', 'UFH i.v.', ['nízka (< 100 IU/kg/deň)', 'vysoká']], ['ufhsc', 'UFH s.c.', ['nízka (< 200 IU/kg/deň)', 'vysoká (> 200 IU/kg/deň)']]
   ];
   const NOAC_DOSE_HELP = 'Nízka vs. vysoká dávka NOAC: pozri tab. 4 v kapitole <a href="#/antitrombotika-rozsirena">Antitrombotiká – rozšírená verzia</a> (vysoká = napr. prevencia CMP pri NVAF, liečba DVT/PE).';
 
@@ -47,7 +47,7 @@
           let h = bleedHigh ? [48, 48] : [24, 24];
           let note = '';
           if (c !== null && c < 30 && !bleedHigh) { h = [36, 36]; note = 'CrCl 15 – 30 ml/min (tabuľka v skrátenej verzii). '; }
-          if (drug === 'edox' && !bleedHigh && h[0] < 36) h = [36, 36];
+          if (drug === 'edox' && c !== null && c < 30) note += 'Edoxaban: pri CrCl < 30 ml/min sa intervaly predlžujú (presný interval nie je stanovený) – pri neistote zmerať hladinu NOAC. ';
           return { h, note: note + 'Bridging LMWH sa neodporúča. Pri neistote zmerať hladinu NOAC (bezpečné < 30 ng/ml).', after: 'NOAC znovu 6 – 8 h po výkone s rýchlou úplnou hemostázou, 48 – 72 h ak riziko krvácania prevažuje.' };
         }
         case 'dabi': {
@@ -99,8 +99,8 @@
       case 'fonda':
         if (hi) return { contra: 'Vysoké dávky (> 2,5 mg/deň): neuraxiálna blokáda sa neodporúča.' };
         return { h: c !== null && c < 50 ? [72, 72] : [36, 36], note: c !== null && c < 50 ? 'CrCl < 50 ml/min: 72 h, alebo znížiť dávku aspoň na 1,5 mg/deň.' : '', after: '6 – 12 h podľa pooperačnej tromboprofylaxie.' };
-      case 'ufhiv': return { h: [4, 6], after: 'Podľa indikácie; vysoká dávka až po extrakcii katétra.' };
-      case 'ufhsc': return hi ? { h: [12, 24], note: 'Ak anti-Xa a APTT sú v norme.', after: 'Vysoká dávka až po extrakcii katétra, dovtedy nízke dávky.' } : { h: [4, 6], after: 'Podľa pooperačnej tromboprofylaxie.' };
+      case 'ufhiv': return hi ? { h: [6, 6], note: 'Vysoká dávka i.v.: odstup minimálne 6 h, APTT musí byť v norme.', after: 'Podľa indikácie; vysoká dávka až po extrakcii katétra.' } : { h: [4, 6], note: 'Nízka dávka (< 100 IU/kg/deň i.v.).', after: 'Podľa indikácie; vysoká dávka až po extrakcii katétra.' };
+      case 'ufhsc': return hi ? { h: [12, 12], note: 'Vysoká dávka s.c. (> 200 IU/kg/deň): odstup minimálne 12 h, APTT musí byť v norme. Pri UFH > 4 dni vyšetriť trombocyty.', after: 'Vysoká dávka až po extrakcii katétra, dovtedy nízke dávky.' } : { h: [4, 6], note: 'Nízka dávka (< 200 IU/kg/deň s.c.).', after: 'Podľa pooperačnej tromboprofylaxie.' };
     }
     return { missing: true };
   }
