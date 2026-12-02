@@ -84,6 +84,8 @@
     ['fibrinogen', 'fibtem'], ['ffp', 'mrazen plazm', 'zmrazen plazm'], ['pcc', 'protrombin', 'prothromplex', 'ocplex'], ['txa', 'tranexam', 'exacyl'],
     ['fxiii', 'xiii', 'fibrogammin'], ['>rotem', 'viskoelast', 'tromboelast', 'extem', 'intem', 'heptem', 'aptem'],
     ['fibtem', 'fib-test'], ['extem', 'ex-test'], ['intem', 'in-test'], ['heptem', 'hi-test'], ['aptem', 'ap-test'], ['clotpro', 'clot pro'],
+    ['horowitz', 'pao2/fio2', 'p/f', 'oxygenacn index'], ['ards', 'distres'], ['nlr', 'neutrofil lymfocyt'], ['winters', 'ocakavan pco2', 'kompenzac'],
+    ['cha2ds2-vasc', 'chadsvasc', 'cha2ds2vasc', 'chads', 'chads2'], ['pco2', 'paco2', 'kapnia'], ['hco3', 'bikarbon'],
     ['inr', 'quick'], ['aptt', 'apt'], ['trombocyt', 'plt', 'dostick', 'trombocytopen'], ['hit', 'heparinom indukovan'],
     ['transfuz', 'krvn deriv', 'erytrocyt'],
     ['>vte', 'tromboemb', 'hzt', 'dvt', 'tromboz'], ['pe', 'embol'], ['tia', 'tranzitorn ischem'],

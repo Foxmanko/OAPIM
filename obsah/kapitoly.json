@@ -247,6 +247,34 @@
           "kalkulacka": "viskoelastika",
           "ikona": "🧮",
           "kluce": "ROTEM ClotPro viskoelastické FIBTEM EXTEM INTEM HEPTEM FIB-test EX-test IN-test HI-test AP-test A5 CT ML fibrinogén trombocyty PCC FFP TXA protamín koagulopatia krvácanie"
+        },
+        {
+          "id": "kalkulacka-horowitz",
+          "nazov": "Horowitzov index (PaO₂/FiO₂)",
+          "kalkulacka": "horowitz",
+          "ikona": "🫁",
+          "kluce": "Horowitz PaO2/FiO2 P/F oxygenačný index ARDS Berlínska klasifikácia kPa mmHg"
+        },
+        {
+          "id": "kalkulacka-pco2",
+          "nazov": "Očakávané PCO₂ (Winters)",
+          "kalkulacka": "pco2",
+          "ikona": "🧪",
+          "kluce": "Winters očakávané PCO2 kompenzácia metabolická acidóza alkalóza HCO3 bikarbonát pH ABR acidobázická respiračná"
+        },
+        {
+          "id": "kalkulacka-nlr",
+          "nazov": "NLR (neutrofily / lymfocyty)",
+          "kalkulacka": "nlr",
+          "ikona": "🔬",
+          "kluce": "NLR neutrofily lymfocyty pomer neutrophil lymphocyte ratio zápal sepsa"
+        },
+        {
+          "id": "kalkulacka-chadsvasc",
+          "nazov": "CHA₂DS₂-VASc skóre",
+          "kalkulacka": "chadsvasc",
+          "ikona": "❤️",
+          "kluce": "CHA2DS2-VASc CHADS-VASc chadsvasc CHA2DS2VASc fibrilácia predsiení riziko NCMP antikoagulácia skóre"
         }
       ]
     },
