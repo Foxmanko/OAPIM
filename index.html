@@ -901,7 +901,7 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
     EXTEST: ['clotpro', 'ex'], INTEST: ['clotpro', 'in'], FIBTEST: ['clotpro', 'fib'], HITEST: ['clotpro', 'hi'], APTEST: ['clotpro', 'ap'],
     EX: ['clotpro', 'ex'], IN: ['clotpro', 'in'], FIB: ['clotpro', 'fib'], HI: ['clotpro', 'hi'], AP: ['clotpro', 'ap']
   };
-  const PAR = { CT: 'CT', A5: 'A5', AS: 'A5', 'A-5': 'A5', ML: 'ML', MLI: 'ML' };
+  const PAR = { CT: 'CT', A5: 'A5', AS: 'A5', 'A-5': 'A5', ML: 'ML', MLI: 'ML', CFT: 'X', CFI: 'X', A10: 'X', A20: 'X', A30: 'X', MCF: 'X', LOT: 'X', MAXV: 'X', MAXVT: 'X', MINVT: 'X', AUC: 'X', CLI30: 'X', CLI45: 'X', LI30: 'X', LI45: 'X' };
   // pole kalkulačky: [kanál, parameter]
   const FIELDS = { fib: ['fib', 'A5'], exa5: ['ex', 'A5'], exct: ['ex', 'CT'], exml: ['ex', 'ML'], apml: ['ap', 'ML'], inct: ['in', 'CT'], hict: ['hi', 'CT'] };
   const RANGE = { CT: [5, 3000], A5: [0, 90], ML: [0, 100] };
@@ -982,7 +982,7 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
       pars.forEach(q => { if (sameLine(q.w, n) && q.w.x1 <= n.x0 + 2) { const d = n.x0 - q.w.x1; if (d < best && d < 12 * hh(n)) { best = d; p = q.p; } } });
       if (!p) { best = 1e9; pars.forEach(q => { if (q.w.y1 <= n.y0 + 2 && Math.abs(cx(q.w) - cx(n)) < Math.max(q.w.x1 - q.w.x0, n.x1 - n.x0)) { const d = n.y0 - q.w.y1; if (d < best && d < 10 * hh(n)) { best = d; p = q.p; } } }); }
       // štítok musí sedieť s jednotkou (CT = s, A5 = mm, ML = %)
-      if (p && u && P_BY_UNIT[u] !== p) p = null;
+      if (p && p !== 'X' && u && P_BY_UNIT[u] !== p) p = null;
       // kanál: názov vľavo na riadku (tabuľka), inak najbližší názov nad (dlaždica), inak najbližší vôbec
       let c = null; best = 1e9;
       chans.forEach(q => { if (sameLine(q.w, n) && q.w.x1 <= n.x0) { const d = n.x0 - q.w.x1; if (d < best) { best = d; c = q.c; } } });
@@ -998,13 +998,20 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
     const found = {};
     // čísla z rôznych prechodov na tom istom mieste: ak sa líšia, hodnota je neistá
     const same = (a, b) => cx(b) > a.x0 - 4 && cx(b) < a.x1 + 4 && cy(b) > a.y0 - 4 && cy(b) < a.y1 + 4;
-    const check = n => { const vs = nums.filter(m => same(n, m) && same(m, n)).map(m => numOf(m.text)); return { bad: vs.some(x => x !== numOf(n.text)), sup: vs.length }; };
-    const put = (key, v, prio, n) => { if (!(key in found) || prio < found[key].prio) found[key] = { v, prio, ...check(n) }; };
+    // väčšina čítaní (aspoň 2 a viac ako polovica) rozhodne; inak je hodnota neistá
+    const check = (n, v) => {
+      const vs = nums.filter(m => same(n, m) && same(m, n)).map(m => numOf(m.text)), cnt = {};
+      vs.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      if (Object.keys(cnt).length <= 1) return { v, bad: false, sup: vs.length };
+      return cnt[top] >= 2 && cnt[top] > vs.length / 2 ? { v: +top, bad: false, sup: cnt[top] } : { v, bad: true, sup: vs.length };
+    };
+    const put = (key, v, prio, n) => { if (!(key in found) || prio < found[key].prio) found[key] = { prio, ...check(n, v) }; };
     // 1) hodnoty so štítkom
-    items.forEach(it => { if (it.p && it.v >= RANGE[it.p][0] && it.v <= RANGE[it.p][1]) put(it.c[1] + '|' + it.p, it.v, it.d, it.n); });
+    items.forEach(it => { if (it.p && it.p !== 'X' && it.v >= RANGE[it.p][0] && it.v <= RANGE[it.p][1]) put(it.c[1] + '|' + it.p, it.v, it.d, it.n); });
     // 2) bez štítku: prvá hodnota danej jednotky v kanáli zhora (CT je prvá v s, A5 prvá v mm, ML prvá v %)
     const byChan = {};
-    items.forEach(it => { if (it.u) { const k = it.c[1] + '|' + it.u; (byChan[k] = byChan[k] || []).push(it); } });
+    items.forEach(it => { if (it.u && it.p !== 'X') { const k = it.c[1] + '|' + it.u; (byChan[k] = byChan[k] || []).push(it); } });
     Object.keys(byChan).forEach(k => {
       const L = byChan[k].sort((a, b) => a.n.y0 - b.n.y0 || a.n.x0 - b.n.x0);
       const first = L[0], p = P_BY_UNIT[first.u], key = first.c[1] + '|' + p;
@@ -1067,32 +1074,33 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
     const W = 1000, H = Math.round(img.height * W / img.width);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H);
-    const a = g.getImageData(0, 0, W, H).data, cls = new Int8Array(W * H);
+    const a = g.getImageData(0, 0, W, H).data, cls = new Int8Array(W * H), hue = new Float32Array(W * H);
     for (let k = 0, i = 0; k < W * H; k++, i += 4) {
       const r = a[i] / 255, gg = a[i + 1] / 255, bb = a[i + 2] / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), dl = mx - mn;
       if (!dl) continue;
       let h = mx === r ? 60 * (((gg - bb) / dl) % 6) : mx === gg ? 60 * ((bb - r) / dl + 2) : 60 * ((r - gg) / dl + 4); if (h < 0) h += 360;
-      const sa = dl / mx, v = mx;
-      if (h < 20 || h > 340) { if ((sa > 0.55 && v >= 0.45) || (sa > 0.3 && v > 0.2 && v < 0.5)) cls[k] = 1; }
-      else if (h >= 195 && h <= 222 && sa > 0.45 && v > 0.4 && v <= 0.82) cls[k] = 3;
+      const sa = dl / mx, v = mx; hue[k] = h;
+      if ((h < 30 || h > 340) && sa > 0.3 && v > 0.2) cls[k] = 1;
+      else if (h >= 195 && h <= 235 && sa > 0.45 && v > 0.4 && v <= 0.86) cls[k] = 3;
       else if (h >= 260 && h <= 300 && sa > 0.45 && v > 0.25 && v < 0.6) cls[k] = 4;
     }
     const NAME = { 1: 'EXTEM', 2: 'FIBTEM', 3: 'INTEM', 4: 'APTEM' }, seen = new Uint8Array(W * H), out = [], f = img.width / W;
     for (let k = 0; k < W * H; k++) {
       if (!cls[k] || seen[k]) continue;
-      let t = cls[k]; const st = [k]; seen[k] = 1; let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0, vs = 0;
+      let t = cls[k]; const st = [k]; seen[k] = 1; let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0, vs = 0, hc = 0, hs = 0;
       while (st.length) {
-        const q = st.pop(), x = q % W, y = (q - x) / W; cnt++; vs += Math.max(a[q * 4], a[q * 4 + 1], a[q * 4 + 2]);
+        const q = st.pop(), x = q % W, y = (q - x) / W; cnt++; vs += Math.max(a[q * 4], a[q * 4 + 1], a[q * 4 + 2]); hc += Math.cos(hue[q] * Math.PI / 180); hs += Math.sin(hue[q] * Math.PI / 180);
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         [q - 1, q + 1, q - W, q + W].forEach(z => { if (z >= 0 && z < W * H && !seen[z] && cls[z] === t && Math.abs((z % W) - x) <= 1) { seen[z] = 1; st.push(z); } });
       }
       const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-      if (t === 1 && vs / cnt / 255 < 0.46) t = 2; // tmavočervená (hnedá) = FIB, jasnočervená = EX
-      if (!(bw >= 0.08 * W && bh >= 4 && bh <= 0.07 * H && bw / bh >= 3 && cnt / (bw * bh) > 0.45)) continue;
+      // tmavočervená / hnedá = FIB, jasnočervená = EX
+      if (t === 1) { const mv = vs / cnt / 255; let mh = Math.atan2(hs, hc) * 180 / Math.PI; if (mh < 0) mh += 360; if (mv < 0.46 || (mh >= 4 && mh <= 30 && mv < 0.6)) t = 2; else if (mh > 12 && mh < 340) continue; }
+      if (!(bw >= 0.08 * W && bh >= 4 && bh <= 0.07 * H && bw / bh >= 4.5 && cnt / (bw * bh) > 0.45)) continue;
       // hlavička má biely text; bunky s hodnotou mimo normy (ružové/červené) majú tmavý text
       let wh = 0, dk = 0;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4, mx = Math.max(a[i], a[i + 1], a[i + 2]), mn = Math.min(a[i], a[i + 1], a[i + 2]); if (mx > 170 && mx - mn < 70) wh++; if (mx < 50) dk++; }
-      if (wh / (bw * bh) >= 0.008 && dk / (bw * bh) < 0.05)
+      if (wh / (bw * bh) >= 0.004 && dk / (bw * bh) < 0.05)
         out.push({ text: NAME[t], x0: x0 * f, x1: (x1 + 1) * f, y0: y0 * f, y1: (y1 + 1) * f, bar: true });
     }
     return out;
