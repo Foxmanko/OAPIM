@@ -234,48 +234,48 @@
           "id": "kalkulacka-vazopresory",
           "nazov": "Kalkulačka vazopresorov",
           "kalkulacka": "vazopresory",
-          "ikona": "🧮",
+          "ikona": "💉",
           "kluce": "noradrenalín adrenalín dobutamín milrinon levosimendan argipressín angiotenzín landiolol ml/h"
         },
         {
           "id": "kalkulacka-antitrombotika",
           "nazov": "Antitrombotiká pred výkonom",
           "kalkulacka": "antitrombotika",
-          "ikona": "🧮",
+          "ikona": "💊",
           "kluce": "kedy vysadiť NOAC warfarín LMWH klopidogrel ASA CrCl klírens kreatinínu"
         },
         {
           "id": "kalkulacka-crcl",
           "nazov": "Klírens kreatinínu (Cockcroft–Gault)",
           "kalkulacka": "crcl",
-          "ikona": "🧮",
+          "ikona": "💧",
           "kluce": "CrCl klírens kreatinínu Cockcroft Gault kreatinín obličky renálna funkcia GFR IBW ideálna hmotnosť upravená hmotnosť"
         },
         {
           "id": "kalkulacka-vyziva",
           "nazov": "Kalkulačka výživy",
           "kalkulacka": "vyziva",
-          "ikona": "🧮"
+          "ikona": "🍽️"
         },
         {
           "id": "kalkulacka-viskoelastika",
           "nazov": "Kalkulačka ROTEM / ClotPro",
           "kalkulacka": "viskoelastika",
-          "ikona": "🧮",
+          "ikona": "🧪",
           "kluce": "ROTEM ClotPro viskoelastické FIBTEM EXTEM INTEM HEPTEM FIB-test EX-test IN-test HI-test AP-test A5 CT ML fibrinogén trombocyty PCC FFP TXA protamín koagulopatia krvácanie"
         },
         {
           "id": "kalkulacka-horowitz",
           "nazov": "Horowitzov index (PaO₂/FiO₂)",
           "kalkulacka": "horowitz",
-          "ikona": "🫁",
+          "ikona": "🌬️",
           "kluce": "Horowitz PaO2/FiO2 P/F oxygenačný index ARDS Berlínska klasifikácia kPa mmHg"
         },
         {
           "id": "kalkulacka-pco2",
           "nazov": "Očakávané PCO₂ (Winters)",
           "kalkulacka": "pco2",
-          "ikona": "🧪",
+          "ikona": "⚗️",
           "kluce": "Winters očakávané PCO2 kompenzácia metabolická acidóza alkalóza HCO3 bikarbonát pH ABR acidobázická respiračná"
         },
         {
@@ -284,12 +284,17 @@
           "kalkulacka": "nlr",
           "ikona": "🔬",
           "kluce": "NLR neutrofily lymfocyty pomer neutrophil lymphocyte ratio zápal sepsa"
-        },
+        }
+      ]
+    },
+    {
+      "nazov": "Skórovacie systémy",
+      "kapitoly": [
         {
           "id": "kalkulacka-sofa2",
           "nazov": "SOFA-2 skóre",
           "kalkulacka": "sofa2",
-          "ikona": "📊",
+          "ikona": "🏥",
           "kluce": "SOFA-2 SOFA 2 SOFA2 orgánové zlyhanie sepsa orgánová dysfunkcia skóre závažnosti bilirubín kreatinín trombocyty PaO2/FiO2 GCS"
         },
         {
@@ -303,21 +308,21 @@
           "id": "kalkulacka-pesi",
           "nazov": "PESI (pľúcna embólia)",
           "kalkulacka": "pesi",
-          "ikona": "🫁",
+          "ikona": "🚑",
           "kluce": "PESI Pulmonary Embolism Severity Index pľúcna embólia embolizácia PE VTE riziko úmrtia mortalita skóre"
         },
         {
           "id": "kalkulacka-chadsvasc",
           "nazov": "CHA₂DS₂-VA skóre",
           "kalkulacka": "chadsvasc",
-          "ikona": "❤️",
+          "ikona": "🧠",
           "kluce": "CHA2DS2-VA CHADS-VA CHADVAS chadsva CHA2DS2VA ESC 2024 CHA2DS2-VASc CHADS-VASc chadsvasc CHA2DS2VASc fibrilácia predsiení riziko NCMP antikoagulácia skóre"
         },
         {
           "id": "kalkulacka-rcri",
           "nazov": "RCRI (Leeho index)",
           "kalkulacka": "rcri",
-          "ikona": "🫀",
+          "ikona": "❤️",
           "kluce": "RCRI Revised Cardiac Risk Index Leeho index Lee kardiálne riziko operácie nekardiálna operácia predoperačné vyšetrenie perioperačné riziko skóre"
         },
         {
