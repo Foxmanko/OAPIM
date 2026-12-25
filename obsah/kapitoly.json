@@ -300,6 +300,13 @@
           "kluce": "APACHE II APACHE 2 APACHE2 skóre závažnosti JIS mortalita prognóza A-aDO2 APS"
         },
         {
+          "id": "kalkulacka-pesi",
+          "nazov": "PESI (pľúcna embólia)",
+          "kalkulacka": "pesi",
+          "ikona": "🫁",
+          "kluce": "PESI Pulmonary Embolism Severity Index pľúcna embólia embolizácia PE VTE riziko úmrtia mortalita skóre"
+        },
+        {
           "id": "kalkulacka-chadsvasc",
           "nazov": "CHA₂DS₂-VA skóre",
           "kalkulacka": "chadsvasc",
