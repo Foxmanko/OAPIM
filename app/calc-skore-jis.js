@@ -1,4 +1,4 @@
-/* SOFA-2, APACHE II (doplnené na žiadosť Michala 25. 12. 2026).
+/* SOFA-2, APACHE II, PESI (doplnené na žiadosť Michala 25. 12. 2026).
    Nepochádzajú z dokumentov OAPIM – bodovanie je z publikovaných zdrojov uvedených pri každej kalkulačke.
    Vstupy v jednotkách SI: krvné plyny v kPa, kreatinín a bilirubín v µmol/l. */
 (function () {
@@ -214,6 +214,32 @@
       });
       return vysledok('APACHE II', 71, o.r, o.w, `<p class="hint">Z toho akútne fyziologické skóre (APS): ${o.aps}.</p>` + mortalitaHtml(o.r, s('a2-typ')));
     });
+  };
+
+  /* ---------- PESI (Aujesky 2005; triedy a mortalita podľa ESC 2019) ---------- */
+  const PESI = [
+    ['muz', 'Mužské pohlavie', 10], ['ca', 'Nádorové ochorenie', 30, 'aktívne alebo v anamnéze'], ['sz', 'Chronické srdcové zlyhávanie', 10], ['plu', 'Chronické pľúcne ochorenie', 10],
+    ['p', 'Pulz ≥ 110/min', 20], ['tk', 'Systolický TK &lt; 100 mmHg', 30], ['df', 'Dychová frekvencia ≥ 30/min', 20], ['tt', 'Teplota &lt; 36 °C', 20],
+    ['ved', 'Porucha vedomia', 60, 'dezorientácia, letargia, stupor alebo kóma'], ['sat', 'SaO₂ &lt; 90 %', 20, 's podávaním kyslíka aj bez neho']
+  ];
+  // [horná hranica bodov, trieda, riziko, 30-dňová mortalita]
+  const PESI_TRIEDY = [[65, 'I', 'veľmi nízke', '0 – 1,6 %'], [85, 'II', 'nízke', '1,7 – 3,5 %'], [105, 'III', 'stredné', '3,2 – 7,1 %'], [125, 'IV', 'vysoké', '4,0 – 11,4 %'], [Infinity, 'V', 'veľmi vysoké', '10,0 – 24,5 %']];
+  const pesiTrieda = b => PESI_TRIEDY.find(t => b <= t[0]);
+  window.KALKULACKY.pesi = function (root) {
+    root.innerHTML = `<p class="hint">Pulmonary Embolism Severity Index – 30-dňové riziko úmrtia pri potvrdenej akútnej pľúcnej embólii.</p>
+      <div class="calc"><div class="grid">${field('pe-vek', 'Vek (roky) = počet bodov')}</div>
+      <ul class="cha-list">${PESI.map(x => `<li><label class="at-check"><input type="checkbox" data-p="${x[2]}" data-k="${x[0]}"> <span>${x[1]} <b>+${x[2]}</b>${x[3] ? `<small class="sk-def">${x[3]}</small>` : ''}</span></label></li>`).join('')}</ul></div>
+      <div class="calc" id="js-out" aria-live="polite"></div>
+      <p class="hint">Triedy: I ≤ 65, II 66 – 85, III 86 – 105, IV 106 – 125, V &gt; 125 bodov.</p>
+      <p class="hint">Zdroj: Aujesky a kol., Am J Respir Crit Care Med 2005; triedy a mortalita podľa ESC 2019 pre akútnu pľúcnu embóliu. Ide o pôvodné PESI, nie zjednodušené sPESI.${NIE_Z_OAPIM}</p>`;
+    const go = () => {
+      const vek = num(root.querySelector('#pe-vek').value), out = root.querySelector('#js-out');
+      if (vek === null || vek < 18 || vek > 120) { out.innerHTML = '<p class="hint">Zadajte vek (18 – 120 rokov).</p>'; return; }
+      const b = Math.floor(vek) + Array.from(root.querySelectorAll('input:checked')).reduce((a, x) => a + +x.dataset.p, 0), t = pesiTrieda(b);
+      out.innerHTML = `<div class="kv">${kv('PESI', b + ' bodov')}${kv('Trieda', t[1] + ' – ' + t[2] + ' riziko')}${kv('30-dňová mortalita', t[3])}</div>` +
+        '<p class="hint">Pri šoku alebo hypotenzii ide o vysokorizikovú pľúcnu embóliu bez ohľadu na PESI. O včasnom prepustení nerozhoduje samotné skóre, hodnotí sa aj funkcia pravej komory a troponín.</p>';
+    };
+    root.addEventListener('input', go); root.addEventListener('change', go); go();
   };
 
   window.SKORE_JIS = { sofa2, apache2, mortalita }; // pre testy
