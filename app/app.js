@@ -86,7 +86,7 @@
     ['fibtem', 'fib-test'], ['extem', 'ex-test'], ['intem', 'in-test'], ['heptem', 'hi-test'], ['aptem', 'ap-test'], ['clotpro', 'clot pro'],
     ['horowitz', 'pao2/fio2', 'p/f', 'oxygenacn index'], ['ards', 'distres'], ['nlr', 'neutrofil lymfocyt'], ['winters', 'ocakavan pco2', 'kompenzac'],
     ['cha2ds2-va', 'cha2ds2-vasc', 'chadsva', 'chadvas', 'chadsvasc', 'cha2ds2va', 'cha2ds2vasc', 'chads', 'chads2'],
-    ['sofa-2', 'sofa2', 'sofa', 'organov zlyhan', 'organov dysfunkc'], ['apache', 'apache2'], ['cfs', 'frailty', 'krehk', 'rockwood'],
+    ['sofa-2', 'sofa2', 'sofa', 'organov zlyhan', 'organov dysfunkc'], ['apache', 'apache2'],
     ['rcri', 'leeho index', 'revised cardiac', 'kardialn rizik'], ['stop-bang', 'stopbang', 'stop bang', 'osa', 'spankov apno', 'chrapan'], ['has-bled', 'hasbled', 'has bled'], ['pco2', 'paco2', 'kapnia'], ['hco3', 'bikarbon'],
     ['inr', 'quick'], ['aptt', 'apt'], ['trombocyt', 'plt', 'dostick', 'trombocytopen'], ['hit', 'heparinom indukovan'],
     ['transfuz', 'krvn deriv', 'erytrocyt'],

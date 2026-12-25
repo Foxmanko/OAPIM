@@ -1,4 +1,4 @@
-/* SOFA-2, APACHE II, Clinical Frailty Scale (doplnené na žiadosť Michala 25. 12. 2026).
+/* SOFA-2, APACHE II (doplnené na žiadosť Michala 25. 12. 2026).
    Nepochádzajú z dokumentov OAPIM – bodovanie je z publikovaných zdrojov uvedených pri každej kalkulačke.
    Vstupy v jednotkách SI: krvné plyny v kPa, kreatinín a bilirubín v µmol/l. */
 (function () {
@@ -198,31 +198,6 @@
       });
       return vysledok('APACHE II', 71, o.r, o.w, `<p class="hint">Z toho akútne fyziologické skóre (APS): ${o.aps}.</p>`);
     });
-  };
-
-  /* ---------- Clinical Frailty Scale 2.0 (Rockwood, Dalhousie University) – skrátený pracovný preklad ---------- */
-  const CFS = [
-    ['Veľmi zdatný', 'aktívny, plný energie, pravidelne cvičí'],
-    ['Zdatný', 'bez príznakov aktívneho ochorenia, aktívny príležitostne'],
-    ['Dobre zvláda', 'ochorenia sú pod kontrolou, okrem bežnej chôdze nie je pravidelne aktívny'],
-    ['Veľmi mierna krehkosť', 'nezávislý od pomoci, ale príznaky ho obmedzujú; spomalený, cez deň unavený'],
-    ['Mierna krehkosť', 'zjavne spomalený, potrebuje pomoc s financiami, dopravou, ťažšími domácimi prácami, liekmi'],
-    ['Stredná krehkosť', 'potrebuje pomoc so všetkým mimo domu a s domácnosťou, často so schodmi a kúpaním'],
-    ['Ťažká krehkosť', 'úplne závislý v osobnej starostlivosti, ale stabilný, bez vysokého rizika úmrtia do 6 mesiacov'],
-    ['Veľmi ťažká krehkosť', 'úplne závislý, blíži sa koniec života; nezotavil by sa ani z ľahkého ochorenia'],
-    ['Terminálne chorý', 'očakávané prežívanie &lt; 6 mesiacov, inak bez ťažkej krehkosti']
-  ];
-  window.KALKULACKY.cfs = function (root) {
-    root.innerHTML = `<p class="hint">Hodnotí sa stav približne 2 týždne pred akútnym ochorením, nie aktuálny stav.</p>
-      <div class="calc" id="js-out" aria-live="polite"></div>
-      <div class="calc"><ul class="cha-list">${CFS.map((c, i) => `<li><label class="at-check"><input type="radio" name="cfs" value="${i + 1}"> <span>${i + 1} – ${c[0]}<small class="sk-def">${c[1]}</small></span></label></li>`).join('')}</ul></div>
-      <p class="hint">Pri demencii stupeň krehkosti zvyčajne zodpovedá stupňu demencie: ľahká 5, stredná 6, ťažká 7. Škála nie je validovaná pre pacientov do 65 rokov ani pri stabilnom postihnutí jedného systému.</p>
-      <p class="hint">Zdroj: Clinical Frailty Scale 2.0, Rockwood a kol., Dalhousie University; Rockwood a Theou, Can Geriatr J 2020. Slovenské znenie je skrátený pracovný preklad, nie validovaná verzia.${NIE_Z_OAPIM}</p>`;
-    const go = () => {
-      const x = root.querySelector('input:checked');
-      root.querySelector('#js-out').innerHTML = x ? `<div class="kv">${kv('Clinical Frailty Scale', x.value + ' / 9')}${kv('Stupeň', CFS[x.value - 1][0])}</div>` : '<p class="hint">Vyberte stupeň, ktorý pacienta najlepšie vystihuje.</p>';
-    };
-    root.addEventListener('change', go); go();
   };
 
   window.SKORE_JIS = { sofa2, apache2 }; // pre testy

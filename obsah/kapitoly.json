@@ -300,13 +300,6 @@
           "kluce": "APACHE II APACHE 2 APACHE2 skóre závažnosti JIS mortalita prognóza A-aDO2 APS"
         },
         {
-          "id": "kalkulacka-cfs",
-          "nazov": "Clinical Frailty Scale (krehkosť)",
-          "kalkulacka": "cfs",
-          "ikona": "🧓",
-          "kluce": "CFS Clinical Frailty Scale frailty score frailty skóre krehkosť krehký pacient Rockwood geriatria senior"
-        },
-        {
           "id": "kalkulacka-chadsvasc",
           "nazov": "CHA₂DS₂-VA skóre",
           "kalkulacka": "chadsvasc",
