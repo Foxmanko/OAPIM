@@ -286,6 +286,27 @@
           "kluce": "NLR neutrofily lymfocyty pomer neutrophil lymphocyte ratio zápal sepsa"
         },
         {
+          "id": "kalkulacka-sofa2",
+          "nazov": "SOFA-2 skóre",
+          "kalkulacka": "sofa2",
+          "ikona": "📊",
+          "kluce": "SOFA-2 SOFA 2 SOFA2 orgánové zlyhanie sepsa orgánová dysfunkcia skóre závažnosti bilirubín kreatinín trombocyty PaO2/FiO2 GCS"
+        },
+        {
+          "id": "kalkulacka-apache2",
+          "nazov": "APACHE II skóre",
+          "kalkulacka": "apache2",
+          "ikona": "📈",
+          "kluce": "APACHE II APACHE 2 APACHE2 skóre závažnosti JIS mortalita prognóza A-aDO2 APS"
+        },
+        {
+          "id": "kalkulacka-cfs",
+          "nazov": "Clinical Frailty Scale (krehkosť)",
+          "kalkulacka": "cfs",
+          "ikona": "🧓",
+          "kluce": "CFS Clinical Frailty Scale frailty score frailty skóre krehkosť krehký pacient Rockwood geriatria senior"
+        },
+        {
           "id": "kalkulacka-chadsvasc",
           "nazov": "CHA₂DS₂-VA skóre",
           "kalkulacka": "chadsvasc",
