@@ -704,7 +704,7 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
       if (ine) kvs = Math.min(4, kvs + 1);
       kvsNote = 'noradrenalín + adrenalín ' + fx(na, 3) + ' µg/kg/min' + (ine ? ' + iné vazoaktívum' : '');
     } else if (dopa > 0 && !d.ine) { kvs = dopa <= 20 ? 2 : dopa <= 40 ? 3 : 4; kvsNote = 'samotný dopamín'; }
-    else if (d.ine) { kvs = 2; kvsNote = 'iné vazopresorikum alebo inotropikum'; }
+    else if (d.ine) { kvs = 2; kvsNote = 'iné vazopresory alebo inotropiká'; }
     else if (d.map !== null) {
       kvsNote = 'MAP ' + fx(d.map, 0) + ' mmHg bez vazoaktív';
       if (d.kvslimit) { kvs = d.map >= 70 ? 0 : d.map >= 60 ? 1 : d.map >= 50 ? 2 : d.map >= 40 ? 3 : 4; kvsNote += ' (nedostupné / limitácia liečby)'; }
@@ -738,7 +738,7 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
       box('Dýchanie', `<div class="grid">${field('s2-pao2', 'PaO₂ (kPa)')}${field('s2-fio2', 'FiO₂', 'napr. 0,4 alebo 40 %')}${field('s2-spo2', 'SpO₂ (%), len ak nie je PaO₂')}${select('s2-vent', 'Ventilačná podpora', [
         ['0', 'žiadna pokročilá'], ['adv', 'pokročilá: HFNO, CPAP, BiPAP, NIV, UPV'], ['limit', 'potrebná, ale nedostupná / limitácia liečby'], ['ecmo', 'ECMO pre respiračné zlyhanie']])}</div>`) +
       box('Obeh', `<div class="grid">${field('s2-map', 'MAP (mmHg)')}${field('s2-na', 'Noradrenalín + adrenalín spolu (µg/kg/min)')}${field('s2-dopa', 'Dopamín (µg/kg/min)')}</div>` +
-        check('s2-ine', 'Iné vazopresorikum alebo inotropikum', 'v akejkoľvek dávke, napr. vazopresín, dobutamín, milrinon, levosimendan') +
+        check('s2-ine', 'Iné vazopresory alebo inotropiká', 'v akejkoľvek dávke, napr. vazopresín, dobutamín, milrinon, levosimendan') +
         check('s2-mech', 'Mechanická podpora obehu', 'VA-ECMO, IABP, LVAD, mikroaxiálna pumpa') +
         check('s2-kvslimit', 'Vazoaktíva nedostupné alebo limitácia liečby', 'boduje sa podľa samotného MAP') +
         '<p class="hint">Vazoaktíva sa rátajú len pri kontinuálnej i.v. infúzii ≥ 1 h. Dávka noradrenalínu je v báze (1 mg bázy = 2 mg bitartrátu monohydrátu).</p>') +
