@@ -291,6 +291,27 @@
           "kalkulacka": "chadsvasc",
           "ikona": "❤️",
           "kluce": "CHA2DS2-VA CHADS-VA CHADVAS chadsva CHA2DS2VA ESC 2024 CHA2DS2-VASc CHADS-VASc chadsvasc CHA2DS2VASc fibrilácia predsiení riziko NCMP antikoagulácia skóre"
+        },
+        {
+          "id": "kalkulacka-rcri",
+          "nazov": "RCRI (Leeho index)",
+          "kalkulacka": "rcri",
+          "ikona": "🫀",
+          "kluce": "RCRI Revised Cardiac Risk Index Leeho index Lee kardiálne riziko operácie nekardiálna operácia predoperačné vyšetrenie perioperačné riziko skóre"
+        },
+        {
+          "id": "kalkulacka-stopbang",
+          "nazov": "STOP-Bang (riziko OSA)",
+          "kalkulacka": "stopbang",
+          "ikona": "😴",
+          "kluce": "STOP-Bang STOPBANG STOP BANG OSA spánkové apnoe chrápanie obvod krku BMI predoperačné vyšetrenie dotazník skóre"
+        },
+        {
+          "id": "kalkulacka-hasbled",
+          "nazov": "HAS-BLED skóre",
+          "kalkulacka": "hasbled",
+          "ikona": "🩸",
+          "kluce": "HAS-BLED HASBLED HAS BLED riziko krvácania antikoagulácia fibrilácia predsiení warfarín labilné INR skóre"
         }
       ]
     },
