@@ -777,6 +777,21 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
   };
   const body = (k, x, d) => { if (x === null) return null; const y = round(x, d); return PASMA[k].find(p => y >= p[0])[1]; };
 
+  // Orientačná mortalita Knaus 1985, tabuľka z MDCalc (dodal Michal 25. 12. 2026): [horná hranica skóre, neoperovaní, pooperační] v %
+  const MORTALITA = [[4, 4, 1], [9, 8, 3], [14, 15, 7], [19, 25, 12], [24, 40, 30], [29, 55, 35], [34, 73, 73], [71, 85, 88]];
+  function mortalita(skore, typ) {
+    const m = MORTALITA.find(x => skore <= x[0]);
+    return typ === '' ? { neop: m[1], poop: m[2] } : typ === 'neop' ? { neop: m[1] } : { poop: m[2] };
+  }
+  function mortalitaHtml(riadky, typ) {
+    const chyba = riadky.filter(x => x[1] === null).length;
+    if (chyba > 2) return '<p class="hint">Orientačná mortalita sa zobrazí po doplnení hodnôt (chýbať môžu najviac 2).</p>';
+    const m = mortalita(riadky.reduce((a, x) => a + (x[1] || 0), 0), typ);
+    return '<h2>Orientačná nemocničná mortalita</h2><div class="kv">' + (m.neop !== undefined ? kv('Neoperovaný pacient', m.neop + ' %') : '') + (m.poop !== undefined ? kv('Pacient po operácii', m.poop + ' %') : '') + '</div>' +
+      (chyba ? '<p class="warn">Skóre je neúplné, odhad môže byť podhodnotený.</p>' : '') +
+      '<p class="hint">Odhad pre skupinu pacientov podľa pásma skóre, bez zohľadnenia diagnózy. Vychádza z údajov z roku 1985, nie je určený na rozhodovanie o jednotlivom pacientovi.</p>';
+  }
+
   function apache2(d) {
     const w = [], r = [];
     r.push(['Teplota', body('tt', d.tt, 1)], ['MAP', body('map', d.map, 0)], ['Srdcová frekvencia', body('hr', d.hr, 0)], ['Dychová frekvencia', body('rr', d.rr, 0)]);
@@ -800,7 +815,7 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
     r.push(['Hematokrit', body('hct', hct, 1)], ['Leukocyty', body('leu', d.leu, 1)]);
     r.push(['GCS', d.gcs === '' ? null : 15 - d.gcs, '15 − GCS']);
     const aps = r.reduce((a, x) => a + (x[1] || 0), 0);
-    r.push(['Vek', body('vek', d.vek === null ? null : Math.floor(d.vek), 0)], ['Chronické ochorenie', +d.chron]);
+    r.push(['Vek', body('vek', d.vek === null ? null : Math.floor(d.vek), 0)], ['Chronické ochorenie', !d.chron ? 0 : d.typ === '' ? null : d.typ === 'elek' ? 2 : 5, d.chron && d.typ === '' ? 'vyberte typ pacienta' : '']);
 
     if (d.krea !== null && d.krea > 0 && d.krea < 15) w.push('Kreatinín je nezvyčajne nízky – zadáva sa v µmol/l, nie v mg/dl.');
     if ((d.pao2 !== null && d.pao2 > 90) || (d.paco2 !== null && d.paco2 > 25)) w.push('Krvné plyny sa zadávajú v kPa, nie v mmHg.');
@@ -818,22 +833,23 @@ input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
       box('Krvné plyny', `<div class="grid">${field('a2-fio2', 'FiO₂', 'napr. 0,4 alebo 40 %')}${field('a2-pao2', 'PaO₂ (kPa)')}${field('a2-paco2', 'PaCO₂ (kPa), pri FiO₂ ≥ 0,5')}${field('a2-ph', 'Arteriálne pH')}${field('a2-hco3', 'HCO₃⁻ (mmol/l), len ak nie je pH')}</div>`) +
       box('Laboratórium', `<div class="grid">${field('a2-na', 'Na⁺ (mmol/l)')}${field('a2-k', 'K⁺ (mmol/l)')}${field('a2-krea', 'Kreatinín (µmol/l)')}${field('a2-hct', 'Hematokrit', 'napr. 0,35 alebo 35 %')}${field('a2-leu', 'Leukocyty (×10⁹/l)')}</div>` +
         check('a2-aki', 'Akútne zlyhanie obličiek', 'body za zvýšený kreatinín sa zdvojnásobia')) +
-      box('Vek a chronické ochorenie', `<div class="grid">${field('a2-vek', 'Vek (roky)')}${select('a2-chron', 'Ťažká orgánová nedostatočnosť alebo imunodeficit', [
-        ['0', 'nie (0)'], ['5', 'áno – neoperovaný pacient (5)'], ['5b', 'áno – po akútnej operácii (5)'], ['2', 'áno – po elektívnej operácii (2)']])}</div>
+      box('Vek a chronické ochorenie', `<div class="grid">${field('a2-vek', 'Vek (roky)')}${select('a2-typ', 'Typ pacienta', [['', 'vyberte'], ['neop', 'neoperovaný'], ['akut', 'po akútnej operácii'], ['elek', 'po elektívnej operácii']])}</div>` +
+        check('a2-chron', 'Ťažká orgánová nedostatočnosť alebo imunodeficit', 'neoperovaný alebo po akútnej operácii 5 bodov, po elektívnej operácii 2 body') +
+        `
         <p class="hint">Musí byť prítomné pred prijatím: cirhóza s portálnou hypertenziou, krvácanie z nej alebo zlyhanie pečene / encefalopatia; NYHA IV; chronické pľúcne ochorenie s ťažkým obmedzením, chronická hypoxia, hyperkapnia, pľúcna hypertenzia &gt; 40 mmHg alebo závislosť od ventilácie; chronická dialýza; imunosupresia, chemoterapia, rádioterapia, dlhodobé alebo nedávne vysoké dávky steroidov, leukémia, lymfóm, AIDS.</p>`) +
       `<div class="calc" id="js-out" aria-live="polite"></div>
-      <p class="hint">Zdroj: Knaus a kol., Crit Care Med 1985; 13: 818 – 829. Hranice kreatinínu sú prepočítané z mg/dl (× 88,4): 53 / 133 / 177 / 309 µmol/l. A-aDO₂ = 713 × FiO₂ − PaCO₂ / 0,8 − PaO₂ (v mmHg, na úrovni mora). Odhad mortality sa nezobrazuje, vyžaduje váhu diagnostickej kategórie.${NIE_Z_OAPIM}</p>`;
+      <p class="hint">Zdroj: Knaus a kol., Crit Care Med 1985; 13: 818 – 829. Hranice kreatinínu sú prepočítané z mg/dl (× 88,4): 53 / 133 / 177 / 309 µmol/l. A-aDO₂ = 713 × FiO₂ − PaCO₂ / 0,8 − PaO₂ (v mmHg, na úrovni mora). Mortalita podľa pásma skóre: Knaus 1985, tabuľka prevzatá z MDCalc.${NIE_Z_OAPIM}</p>`;
     wire(root, (v, s, c) => {
       const o = apache2({
         tt: v('a2-tt'), map: v('a2-map'), hr: v('a2-hr'), rr: v('a2-rr'), gcs: s('a2-gcs'), fio2: fio2(v('a2-fio2')), pao2: v('a2-pao2'), paco2: v('a2-paco2'),
         ph: v('a2-ph'), hco3: v('a2-hco3'), na: v('a2-na'), k: v('a2-k'), krea: v('a2-krea'), aki: c('a2-aki'), hct: v('a2-hct'), leu: v('a2-leu'),
-        vek: v('a2-vek'), chron: parseInt(s('a2-chron'), 10)
+        vek: v('a2-vek'), typ: s('a2-typ'), chron: c('a2-chron')
       });
-      return vysledok('APACHE II', 71, o.r, o.w, `<p class="hint">Z toho akútne fyziologické skóre (APS): ${o.aps}.</p>`);
+      return vysledok('APACHE II', 71, o.r, o.w, `<p class="hint">Z toho akútne fyziologické skóre (APS): ${o.aps}.</p>` + mortalitaHtml(o.r, s('a2-typ')));
     });
   };
 
-  window.SKORE_JIS = { sofa2, apache2 }; // pre testy
+  window.SKORE_JIS = { sofa2, apache2, mortalita }; // pre testy
 })();
 
 /* RCRI, STOP-Bang, HAS-BLED (doplnené na žiadosť Michala 25. 12. 2026).
