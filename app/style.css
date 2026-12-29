@@ -250,3 +250,8 @@ details.grp > .tiles { padding: 0 12px 12px; }
 .ocr-btn { display: inline-block; font-weight: 600; margin: 4px 8px 4px 0; }
 input.ocr-filled { background: #fff4c2; border-color: #d9a400; color: #1a1a1a; }
 #ve-ocr-st figure.schema img { max-height: 320px; object-fit: contain; }
+
+table.stp th[scope="row"] { width: 26%; min-width: 104px; overflow-wrap: anywhere; hyphens: auto; }
+table.stp td > :first-child { margin-top: 0; }
+table.stp td ul, table.stp td ol { padding-left: 20px; margin: 4px 0; }
+.content ol.note li { overflow-wrap: anywhere; }

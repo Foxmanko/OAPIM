@@ -218,6 +218,22 @@
           "kluce": "RSI rapid sequence intubácia indukcia crash RSI DSI delayed sequence LEMON Mallampati Cormack Lehane BURP bužia sniffing HELP MILS preoxygenácia apnoe oxygenácia ketamín propofol suxametónium rokurónium koniotómia check-list push-dose adrenalín"
         },
         {
+          "id": "stp-das",
+          "nazov": "STP Sťažené zaistenie dýchacích ciest (DAS 2025)",
+          "subor": "stp-das.html",
+          "ikona": "🚨",
+          "zdroj": "STP DAS.pdf",
+          "kluce": "DAS SZDC obtiažna intubácia sťažená intubácia neočakávaná dýchacie cesty plán A B C D supraglotická pomôcka SAD eFONA koniotómia CICO videolaryngoskop formulár SSAIM"
+        },
+        {
+          "id": "stp-ati",
+          "nazov": "STP ATI – tracheálna intubácia pri vedomí",
+          "subor": "stp-ati.html",
+          "ikona": "👁️",
+          "zdroj": "STP ATI.pdf",
+          "kluce": "ATI awake intubácia pri vedomí fibrooptická bronchoskop videolaryngoskop topikalizácia lidokaín co-phenylcaine HFNO remifentanil glykopyrolát nervové blokády LAST"
+        },
+        {
           "id": "ileus",
           "nazov": "Manažment pacienta s ileóznym stavom",
           "subor": "ileus.html",
@@ -243,6 +259,13 @@
           "kalkulacka": "antitrombotika",
           "ikona": "💊",
           "kluce": "kedy vysadiť NOAC warfarín LMWH klopidogrel ASA CrCl klírens kreatinínu"
+        },
+        {
+          "id": "kalkulacka-ati",
+          "nazov": "ATI – lidokaín a premedikácia",
+          "kalkulacka": "ati",
+          "ikona": "👁️",
+          "kluce": "ATI intubácia pri vedomí lidokaín maximálna dávka LBW topikalizácia co-phenylcaine glykopyrolát atropín ketamín"
         },
         {
           "id": "kalkulacka-crcl",
