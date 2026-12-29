@@ -260,8 +260,10 @@
   }
 
   /* ---------- Stránky ---------- */
+  // Upozornenie na každej stránke: úvod (hore), kapitoly, kalkulačky a výsledky vyhľadávania (dole)
+  const disclaimer = co => '<p class="disclaimer" role="note"><strong>⚠️ Upozornenie:</strong> ' + co + ' je len pomôcka a nedá sa ňou riadiť ako záväzným návodom. Zodpovednosť za rozhodnutie a liečbu pacienta nesie lekár.</p>';
   function renderHome() {
-    let h = '<div class="hero"><h1>' + esc(DATA.nazov) + '</h1><p>' + esc(DATA.podnazov) + '</p></div>';
+    let h = '<div class="hero"><h1>' + esc(DATA.nazov) + '</h1><p>' + esc(DATA.podnazov) + '</p></div>' + disclaimer('Pocket-OAPIM');
     let open = [];
     try { open = JSON.parse(localStorage.getItem('oapim-open') || '[]'); } catch (e) { /* bez úložiska */ }
     DATA.skupiny.forEach((g, gi) => {
@@ -277,7 +279,7 @@
   function renderChapter(k) {
     let h = '<div class="crumbs">' + esc(k.skupina) + '</div><h1>' + (k.ikona ? k.ikona + ' ' : '') + esc(k.nazov) + '</h1>';
     if (k.kalkulacka) {
-      return h + '<div id="calcRoot"></div>';
+      return h + '<div id="calcRoot"></div>' + disclaimer(k.kalkulacka === 'navrhy' ? 'Pocket-OAPIM' : 'Kalkulačka');
     }
     if (k.sekcie && k.sekcie.length > 2) {
       h += '<details class="chapter-toc"' + (window.innerWidth > 900 ? '' : '') + '><summary>Obsah kapitoly</summary><ol>' +
@@ -285,7 +287,7 @@
     }
     h += '<div class="chapter-body">' + k.html + '</div>';
     if (k.zdroj) h += '<p class="src">Zdroj: ' + esc(k.zdroj) + '</p>';
-    return h;
+    return h + disclaimer('Pocket-OAPIM');
   }
 
   function resultLink(r, i, q, terms) {
@@ -308,7 +310,7 @@
     full.forEach(r => { h += resultLink(r, i++, q, terms); });
     if (full.length && partial.length) h += '<h2 class="r-part">Čiastočná zhoda</h2>';
     partial.forEach(r => { h += resultLink(r, i++, q, terms); });
-    return h + '</div>';
+    return h + disclaimer('Pocket-OAPIM') + '</div>';
   }
 
   /* ---------- Checklist ---------- */
