@@ -120,6 +120,7 @@ figure.schema { margin: 12px 0; }
 figure.schema img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; cursor: zoom-in; }
 figure.schema figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .src { margin-top: 40px; font-size: 13px; color: var(--muted); }
+.disclaimer { margin: 20px 0; padding: 10px 14px; font-size: 14px; line-height: 1.45; background: var(--take); border: 1px solid var(--take-border); border-radius: var(--radius); }
 
 /* Tabuľky */
 .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
